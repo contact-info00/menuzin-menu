@@ -83,10 +83,19 @@ export function ItemModal({
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors z-10 border border-white/20 shadow-lg"
+          className="absolute top-4 right-4 p-2 rounded-full transition-colors z-10 border"
+          style={{
+            backgroundColor: 'var(--app-bg, #400810)',
+            borderColor: 'var(--auto-border, rgba(255, 255, 255, 0.2))',
+          }}
           aria-label="Close"
         >
-          <X className="w-5 h-5 text-white" />
+          <X
+            className="w-5 h-5"
+            style={{
+              color: 'var(--item-name-text-color, var(--auto-text-primary, #FFFFFF))',
+            }}
+          />
         </button>
 
         <div className="w-full aspect-square relative">

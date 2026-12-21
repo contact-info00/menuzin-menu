@@ -163,6 +163,9 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const savedScrollYRef = useRef(0)
   const isScrollLockedRef = useRef(false)
+  // Ignore scroll-spy category updates while a section switch resets to the first category.
+  const ignoreCategoryObserverRef = useRef(false)
+  const sectionSwitchResetRef = useRef(false)
 
   // Fetch all items for a section in one batched request (other sections after SSR initial load)
   const fetchSectionItems = useCallback(async (sectionId: string) => {
@@ -352,12 +355,44 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
     if (sortedCategories.length === 0) return
 
     setActiveCategoryId((prev) => {
+      if (sectionSwitchResetRef.current) {
+        return sortedCategories[0].id
+      }
       if (prev && sortedCategories.some((category) => category.id === prev)) {
         return prev
       }
       return sortedCategories[0].id
     })
   }, [activeSectionId, loadingSectionId, sections, categoryItemsCache])
+
+  const releaseCategoryObserverLock = useCallback(() => {
+    ignoreCategoryObserverRef.current = false
+    sectionSwitchResetRef.current = false
+  }, [])
+
+  // Keep the first category in view after a section switch so the indicator and items stay in sync.
+  useLayoutEffect(() => {
+    if (!sectionSwitchResetRef.current) return
+    restoreWindowScrollInstant(0)
+  }, [activeSectionId, loadingSectionId, categoryItemsCache])
+
+  // Resume scroll-spy only after the customer starts browsing the new section.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Spacebar'].includes(event.key)) {
+        releaseCategoryObserverLock()
+      }
+    }
+
+    window.addEventListener('wheel', releaseCategoryObserverLock, { passive: true })
+    window.addEventListener('touchmove', releaseCategoryObserverLock, { passive: true })
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('wheel', releaseCategoryObserverLock)
+      window.removeEventListener('touchmove', releaseCategoryObserverLock)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [releaseCategoryObserverLock])
 
   // Refetch UI settings when page becomes visible (after admin changes)
   useEffect(() => {
@@ -514,6 +549,8 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
     }
 
     const observerCallback = (entries: IntersectionObserverEntry[]) => {
+      if (ignoreCategoryObserverRef.current) return
+
       // Find all intersecting entries
       const intersectingEntries = entries.filter(entry => entry.isIntersecting)
       
@@ -708,8 +745,9 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
   }, [])
 
   const handleScrollToTop = useCallback(() => {
+    releaseCategoryObserverLock()
     window.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [])
+  }, [releaseCategoryObserverLock])
 
   const handleLanguageChange = (lang: Language) => {
     setCurrentLang(lang)
@@ -834,6 +872,7 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
 
 
   const handleCategoryClick = (categoryId: string) => {
+    releaseCategoryObserverLock()
     setActiveCategoryId(categoryId)
     const element = document.getElementById(`category-${categoryId}`)
     if (element) {
@@ -943,9 +982,18 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
                     <button
                       key={section.id}
                       onClick={() => {
+                        if (section.id === activeSectionId) return
+
+                        const firstCategoryId =
+                          section.categories
+                            .filter((category) => category.isActive)
+                            .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))[0]?.id ?? null
+
+                        sectionSwitchResetRef.current = true
+                        ignoreCategoryObserverRef.current = true
                         setActiveSectionId(section.id)
-                        setActiveCategoryId(null) // Reset active category when section changes
-                        // Save selection to localStorage
+                        setActiveCategoryId(firstCategoryId)
+                        restoreWindowScrollInstant(0)
                         const storageKey = `menu-section-${slug}-${currentLang}`
                         localStorage.setItem(storageKey, section.id)
                       }}
