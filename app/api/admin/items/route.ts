@@ -7,13 +7,14 @@ import { prisma } from '@/lib/prisma'
 import { requireAdminSession } from '@/lib/auth'
 import { invalidateMenuDataCaches } from '@/lib/cache-invalidation'
 import { optionalDescription } from '@/lib/manual-arabic-fields'
+import { resolveItemArabicForCreate } from '@/lib/item-arabic-translation'
 import { z } from 'zod'
 
 const createItemSchema = z.object({
   categoryId: z.string().min(1),
   nameKu: z.string().min(1),
   nameEn: z.string().min(1),
-  nameAr: z.string().min(1),
+  nameAr: z.string().optional().nullable(),
   descriptionKu: z.string().optional().nullable(),
   descriptionEn: z.string().optional().nullable(),
   descriptionAr: z.string().optional().nullable(),
@@ -59,16 +60,25 @@ export async function POST(request: NextRequest) {
       orderBy: { sortOrder: 'desc' },
     })
 
+    const arabic = await resolveItemArabicForCreate({
+      nameEn: validation.data.nameEn,
+      nameAr: validation.data.nameAr,
+      descriptionEn: validation.data.descriptionEn,
+      descriptionAr: validation.data.descriptionAr,
+    })
+
     const item = await prisma.item.create({
       data: {
         restaurantId: session.restaurantId,
         categoryId: validation.data.categoryId,
         nameKu: validation.data.nameKu.trim(),
         nameEn: validation.data.nameEn.trim(),
-        nameAr: validation.data.nameAr.trim(),
+        nameAr: arabic.nameAr,
         descriptionKu: optionalDescription(validation.data.descriptionKu) ?? null,
         descriptionEn: optionalDescription(validation.data.descriptionEn) ?? null,
-        descriptionAr: optionalDescription(validation.data.descriptionAr) ?? null,
+        descriptionAr: arabic.descriptionAr,
+        nameArManual: arabic.nameArManual,
+        descriptionArManual: arabic.descriptionArManual,
         price: validation.data.price,
         imageMediaId: validation.data.imageMediaId ?? null,
         sortOrder: validation.data.sortOrder ?? (maxSortOrder ? maxSortOrder.sortOrder + 1 : 0),
@@ -78,7 +88,10 @@ export async function POST(request: NextRequest) {
 
     invalidateMenuDataCaches(session.restaurantId)
 
-    return NextResponse.json(item)
+    return NextResponse.json({
+      ...item,
+      ...(arabic.translationWarning ? { translationWarning: arabic.translationWarning } : {}),
+    })
   } catch (error) {
     console.error('Error creating item:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

@@ -193,6 +193,22 @@ html {
   background: var(--auto-lighter-surface, rgba(84, 28, 36, 0.9));
 }
 
+/* Customer QR menu: hide the viewport scrollbar so its translucent track
+   cannot flash as a glassy line along the right edge while scrolling. */
+html.customer-menu-page,
+html.customer-menu-page body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html.customer-menu-page::-webkit-scrollbar,
+html.customer-menu-page body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+  background: transparent;
+}
+
 /* Smooth transitions for all interactive elements */
 button, a, [role="button"] {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);

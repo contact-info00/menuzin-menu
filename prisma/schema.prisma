@@ -104,6 +104,8 @@ model Item {
   descriptionKu        String?
   descriptionEn        String?
   descriptionAr        String?
+  nameArManual         Boolean               @default(true)
+  descriptionArManual  Boolean               @default(true)
   price                Float
   imageMediaId         String?
   imageR2Key           String?

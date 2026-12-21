@@ -1058,11 +1058,14 @@ export default function MenuBuilderPage() {
           throw new Error(error.error || 'Failed to create item')
         }
 
-        const newItem = await response.json() as Item
+        const newItem = await response.json() as Item & { translationWarning?: string }
         return { newItem, categoryId: categoryIdToSave, imageToUpload }
       },
       onSuccess: ({ newItem, categoryId, imageToUpload: pendingImage }) => {
         addItemToState(categoryId, newItem)
+        if (newItem.translationWarning) {
+          adminNotifyError(newItem.translationWarning)
+        }
         if (pendingImage && newItem.id) {
           void uploadItemImage(newItem.id, pendingImage)
         }
@@ -1327,11 +1330,14 @@ export default function MenuBuilderPage() {
           throw new Error(error.error || 'Failed to update item')
         }
 
-        return response.json() as Promise<Item>
+        return response.json() as Promise<Item & { translationWarning?: string }>
       },
       onSuccess: (updatedItem) => {
         setEditItemUploadProgress(undefined)
         replaceItemInState(itemIdToSave, updatedItem)
+        if (updatedItem.translationWarning) {
+          adminNotifyError(updatedItem.translationWarning)
+        }
       },
       onError: () => {
         setEditItemUploadProgress(undefined)
@@ -1743,7 +1749,6 @@ export default function MenuBuilderPage() {
                 <Input
                   value={itemForm.nameAr}
                   onChange={(e) => setItemForm({ ...itemForm, nameAr: e.target.value })}
-                  required
                   dir="rtl"
                   className="text-sm"
                   style={{
@@ -2160,7 +2165,6 @@ export default function MenuBuilderPage() {
                 <Input
                   value={editItemForm.nameAr}
                   onChange={(e) => setEditItemForm({ ...editItemForm, nameAr: e.target.value })}
-                  required
                   dir="rtl"
                   className="text-sm"
                   style={{

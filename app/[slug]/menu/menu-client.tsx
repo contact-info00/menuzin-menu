@@ -294,6 +294,14 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
   }, [slug])
 
   useLayoutEffect(() => {
+    const root = document.documentElement
+    root.classList.add('customer-menu-page')
+    return () => {
+      root.classList.remove('customer-menu-page')
+    }
+  }, [])
+
+  useLayoutEffect(() => {
     localStorage.setItem('language', initialLang)
 
     const storageKey = `menu-section-${slug}-${initialLang}`

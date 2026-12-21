@@ -7,6 +7,7 @@ import { prisma } from '@/lib/prisma'
 import { requireAdminSession } from '@/lib/auth'
 import { invalidateMenuDataCaches } from '@/lib/cache-invalidation'
 import { optionalDescription, trimText } from '@/lib/manual-arabic-fields'
+import { resolveItemArabicForUpdate } from '@/lib/item-arabic-translation'
 import { Prisma } from '@prisma/client'
 
 export async function PATCH(
@@ -26,6 +27,8 @@ export async function PATCH(
         descriptionKu: true,
         descriptionEn: true,
         descriptionAr: true,
+        nameArManual: true,
+        descriptionArManual: true,
         price: true,
         sortOrder: true,
         isActive: true,
@@ -62,18 +65,30 @@ export async function PATCH(
     }
     if (body.nameAr !== undefined) {
       const nameAr = trimText(body.nameAr)
-      if (!nameAr) {
-        return NextResponse.json({ error: 'nameAr is required' }, { status: 400 })
+      if (nameAr) {
+        data.nameAr = nameAr
       }
-      data.nameAr = nameAr
     }
 
     const descriptionKu = optionalDescription(body.descriptionKu)
     if (descriptionKu !== undefined) data.descriptionKu = descriptionKu
     const descriptionEn = optionalDescription(body.descriptionEn)
     if (descriptionEn !== undefined) data.descriptionEn = descriptionEn
-    const descriptionAr = optionalDescription(body.descriptionAr)
-    if (descriptionAr !== undefined) data.descriptionAr = descriptionAr
+    const arabic = await resolveItemArabicForUpdate({
+      existing: {
+        nameEn: existingItem.nameEn,
+        nameAr: existingItem.nameAr,
+        descriptionEn: existingItem.descriptionEn,
+        descriptionAr: existingItem.descriptionAr,
+        nameArManual: existingItem.nameArManual,
+        descriptionArManual: existingItem.descriptionArManual,
+      },
+      body,
+    })
+    if (arabic.nameAr !== undefined) data.nameAr = arabic.nameAr
+    if (arabic.descriptionAr !== undefined) data.descriptionAr = arabic.descriptionAr
+    if (arabic.nameArManual !== undefined) data.nameArManual = arabic.nameArManual
+    if (arabic.descriptionArManual !== undefined) data.descriptionArManual = arabic.descriptionArManual
 
     if (typeof body.price === 'number' && Number.isFinite(body.price)) {
       data.price = body.price
@@ -100,7 +115,10 @@ export async function PATCH(
 
     invalidateMenuDataCaches(session.restaurantId)
 
-    return NextResponse.json(item)
+    return NextResponse.json({
+      ...item,
+      ...(arabic.translationWarning ? { translationWarning: arabic.translationWarning } : {}),
+    })
   } catch (error) {
     console.error('Error updating item:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

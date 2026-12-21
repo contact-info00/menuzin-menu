@@ -53,6 +53,17 @@ async function runSchemaInitialization(prisma: PrismaClient): Promise<void> {
 
   try {
     await prisma.$executeRawUnsafe(
+      'ALTER TABLE "Item" ADD COLUMN IF NOT EXISTS "nameArManual" BOOLEAN NOT NULL DEFAULT true;'
+    )
+    await prisma.$executeRawUnsafe(
+      'ALTER TABLE "Item" ADD COLUMN IF NOT EXISTS "descriptionArManual" BOOLEAN NOT NULL DEFAULT true;'
+    )
+  } catch (error) {
+    console.warn('[DB INIT] Failed to ensure Item Arabic manual flags:', error)
+  }
+
+  try {
+    await prisma.$executeRawUnsafe(
       'ALTER TABLE "UiSettings" ADD COLUMN IF NOT EXISTS "bottomNavCategorySize" INTEGER NOT NULL DEFAULT 13;'
     )
     await prisma.$executeRawUnsafe(
