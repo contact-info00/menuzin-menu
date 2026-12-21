@@ -23,6 +23,8 @@ import {
 import { fetchPublicRestaurant } from '@/lib/restaurant-client'
 import type { MenuPageInitialData, MenuItem, MenuSection, MenuCategory } from '@/lib/menu-types'
 import { parseMenuLanguage } from '@/lib/menu-types'
+import { restoreWindowScrollInstant } from '@/lib/restore-window-scroll'
+import { ChevronUp } from 'lucide-react'
 
 interface BasketItem {
   id: string
@@ -602,23 +604,23 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
     }
   }, [sections, activeSectionId, categoryItemsCache])
 
-  // Auto-scroll bottom navigation when active category changes
+  // Keep the active category chip centered in the bottom nav without scrolling the page.
   useEffect(() => {
     if (!activeCategoryId || isUserScrollingNav.current) return
-    
+
     const categoryButton = categoryButtonRefs.current.get(activeCategoryId)
-    if (categoryButton && categoryNavContainerRef.current) {
-      // Use requestAnimationFrame to ensure DOM is ready
-      requestAnimationFrame(() => {
-        if (!isUserScrollingNav.current) {
-          categoryButton.scrollIntoView({
-            behavior: 'smooth',
-            inline: 'center',
-            block: 'nearest',
-          })
-        }
+    const container = categoryNavContainerRef.current
+    if (!categoryButton || !container) return
+
+    requestAnimationFrame(() => {
+      if (isUserScrollingNav.current) return
+      const targetLeft =
+        categoryButton.offsetLeft - container.clientWidth / 2 + categoryButton.offsetWidth / 2
+      container.scrollTo({
+        left: Math.max(0, targetLeft),
+        behavior: 'smooth',
       })
-    }
+    })
   }, [activeCategoryId])
 
   // Handle user scrolling the navigation (debounce)
@@ -660,11 +662,23 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
     localStorage.setItem(basketKey, JSON.stringify(basket))
   }, [basket, slug])
 
-  // Lock body scroll when item modal or basket drawer is open
-  useEffect(() => {
+  // Lock body scroll when item modal or basket drawer is open.
+  // Unlocking must restore the saved offset instantly: html uses scroll-behavior:smooth,
+  // and a normal scrollTo would animate from the top back to the previously viewed item.
+  useLayoutEffect(() => {
     if (typeof document === 'undefined') return
 
     const isAnyModalOpen = isItemModalOpen || isBasketOpen
+
+    const unlockAndRestoreScroll = () => {
+      if (!isScrollLockedRef.current) return
+      document.body.style.position = ''
+      document.body.style.top = ''
+      document.body.style.width = ''
+      document.body.style.overflow = ''
+      restoreWindowScrollInstant(savedScrollYRef.current)
+      isScrollLockedRef.current = false
+    }
 
     if (isAnyModalOpen && !isScrollLockedRef.current) {
       savedScrollYRef.current = window.scrollY
@@ -673,26 +687,29 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
       document.body.style.width = '100%'
       document.body.style.overflow = 'hidden'
       isScrollLockedRef.current = true
-    } else if (!isAnyModalOpen && isScrollLockedRef.current) {
-      document.body.style.position = ''
-      document.body.style.top = ''
-      document.body.style.width = ''
-      document.body.style.overflow = ''
-      window.scrollTo(0, savedScrollYRef.current)
-      isScrollLockedRef.current = false
+      return
     }
 
-    return () => {
-      if (!isScrollLockedRef.current) return
-
-      document.body.style.position = ''
-      document.body.style.top = ''
-      document.body.style.width = ''
-      document.body.style.overflow = ''
-      window.scrollTo(0, savedScrollYRef.current)
-      isScrollLockedRef.current = false
+    if (!isAnyModalOpen) {
+      unlockAndRestoreScroll()
     }
   }, [isItemModalOpen, isBasketOpen])
+
+  useLayoutEffect(() => {
+    return () => {
+      if (!isScrollLockedRef.current) return
+      document.body.style.position = ''
+      document.body.style.top = ''
+      document.body.style.width = ''
+      document.body.style.overflow = ''
+      restoreWindowScrollInstant(savedScrollYRef.current)
+      isScrollLockedRef.current = false
+    }
+  }, [])
+
+  const handleScrollToTop = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
 
   const handleLanguageChange = (lang: Language) => {
     setCurrentLang(lang)
@@ -894,6 +911,21 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
       >
         <div className="max-w-7xl mx-auto w-full">
           <div className="relative inline-block w-full max-w-full">
+            <button
+              type="button"
+              onClick={handleScrollToTop}
+              aria-label="Scroll to top"
+              title="Scroll to top"
+              className="absolute -top-3 right-1 z-30 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-sm transition-transform duration-150 hover:scale-105 active:scale-95"
+              style={{
+                backgroundColor: theme?.glassTintColor || 'var(--auto-surface-bg, rgba(255, 255, 255, 0.12))',
+                borderColor: 'var(--auto-border, rgba(255, 255, 255, 0.25))',
+                color: theme?.bottomNavSectionNameColor || 'var(--auto-text-primary, #FFFFFF)',
+                boxShadow: '0 4px 10px var(--auto-shadow-color, rgba(0, 0, 0, 0.25))',
+              }}
+            >
+              <ChevronUp className="h-4 w-4" aria-hidden="true" />
+            </button>
             {/* Triangular background shape with rounded edges */}
             <div 
               className={`relative px-2 sm:px-3 py-1.5 rounded-xl border w-full overflow-hidden ${theme?.glassTintColor ? '' : 'backdrop-blur-sm'}`}
