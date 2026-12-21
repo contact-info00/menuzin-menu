@@ -1549,13 +1549,18 @@ export default function MenuBuilderPage() {
                 <Input
                   value={sectionForm.nameAr}
                   onChange={(e) => setSectionForm({ ...sectionForm, nameAr: e.target.value })}
+                  required={false}
                   dir="rtl"
+                  placeholder="Leave empty to translate from English"
                   style={{
                     border: '1px solid #D1D5DB',
                     backgroundColor: '#FFFFFF',
                     color: '#0F172A',
                   }}
                 />
+                <p className="mt-1 text-xs" style={{ color: '#64748B' }}>
+                  Optional. Leave empty to translate automatically from English.
+                </p>
               </div>
               <div className="flex gap-2 pt-2">
                 <Button 
@@ -1655,13 +1660,18 @@ export default function MenuBuilderPage() {
                 <Input
                   value={categoryForm.nameAr}
                   onChange={(e) => setCategoryForm({ ...categoryForm, nameAr: e.target.value })}
+                  required={false}
                   dir="rtl"
+                  placeholder="Leave empty to translate from English"
                   style={{
                     border: '1px solid #D1D5DB',
                     backgroundColor: '#FFFFFF',
                     color: '#0F172A',
                   }}
                 />
+                <p className="mt-1 text-xs" style={{ color: '#64748B' }}>
+                  Optional. Leave empty to translate automatically from English.
+                </p>
               </div>
               <div className="flex gap-2 pt-2">
                 <Button 
@@ -1969,13 +1979,18 @@ export default function MenuBuilderPage() {
                 <Input
                   value={editSectionForm.nameAr}
                   onChange={(e) => setEditSectionForm({ ...editSectionForm, nameAr: e.target.value })}
+                  required={false}
                   dir="rtl"
+                  placeholder="Leave empty to translate from English"
                   style={{
                     border: '1px solid #D1D5DB',
                     backgroundColor: '#FFFFFF',
                     color: '#0F172A',
                   }}
                 />
+                <p className="mt-1 text-xs" style={{ color: '#64748B' }}>
+                  Optional. Leave empty to translate automatically from English.
+                </p>
               </div>
               <div className="flex gap-2 pt-2">
                 <Button 
@@ -2066,13 +2081,18 @@ export default function MenuBuilderPage() {
                 <Input
                   value={editCategoryForm.nameAr}
                   onChange={(e) => setEditCategoryForm({ ...editCategoryForm, nameAr: e.target.value })}
+                  required={false}
                   dir="rtl"
+                  placeholder="Leave empty to translate from English"
                   style={{
                     border: '1px solid #D1D5DB',
                     backgroundColor: '#FFFFFF',
                     color: '#0F172A',
                   }}
                 />
+                <p className="mt-1 text-xs" style={{ color: '#64748B' }}>
+                  Optional. Leave empty to translate automatically from English.
+                </p>
               </div>
               <div className="flex gap-2 pt-2">
                 <Button 
