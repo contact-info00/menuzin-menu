@@ -6,10 +6,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAdminSession } from '@/lib/auth'
 import { invalidateMenuDataCaches } from '@/lib/cache-invalidation'
-import {
-  AzureTranslatorError,
-  buildItemUpdateData,
-} from '@/lib/menu-arabic-translation'
+import { optionalDescription, trimText } from '@/lib/manual-arabic-fields'
 import { Prisma } from '@prisma/client'
 
 export async function PATCH(
@@ -47,21 +44,64 @@ export async function PATCH(
     }
 
     const body = await request.json()
-    const updateData = await buildItemUpdateData(body, existingItem)
+    const data: Prisma.ItemUpdateInput = {}
+
+    if (body.nameKu !== undefined) {
+      const nameKu = trimText(body.nameKu)
+      if (!nameKu) {
+        return NextResponse.json({ error: 'nameKu is required' }, { status: 400 })
+      }
+      data.nameKu = nameKu
+    }
+    if (body.nameEn !== undefined) {
+      const nameEn = trimText(body.nameEn)
+      if (!nameEn) {
+        return NextResponse.json({ error: 'nameEn is required' }, { status: 400 })
+      }
+      data.nameEn = nameEn
+    }
+    if (body.nameAr !== undefined) {
+      const nameAr = trimText(body.nameAr)
+      if (!nameAr) {
+        return NextResponse.json({ error: 'nameAr is required' }, { status: 400 })
+      }
+      data.nameAr = nameAr
+    }
+
+    const descriptionKu = optionalDescription(body.descriptionKu)
+    if (descriptionKu !== undefined) data.descriptionKu = descriptionKu
+    const descriptionEn = optionalDescription(body.descriptionEn)
+    if (descriptionEn !== undefined) data.descriptionEn = descriptionEn
+    const descriptionAr = optionalDescription(body.descriptionAr)
+    if (descriptionAr !== undefined) data.descriptionAr = descriptionAr
+
+    if (typeof body.price === 'number' && Number.isFinite(body.price)) {
+      data.price = body.price
+    }
+    if (typeof body.sortOrder === 'number') data.sortOrder = body.sortOrder
+    if (typeof body.isActive === 'boolean') data.isActive = body.isActive
+    if (body.imageMediaId !== undefined) {
+      data.image =
+        body.imageMediaId === null || body.imageMediaId === ''
+          ? { disconnect: true }
+          : { connect: { id: String(body.imageMediaId) } }
+    }
+    if (body.imageR2Key !== undefined) {
+      data.imageR2Key = body.imageR2Key === null ? null : String(body.imageR2Key)
+    }
+    if (body.imageR2Url !== undefined) {
+      data.imageR2Url = body.imageR2Url === null ? null : String(body.imageR2Url)
+    }
 
     const item = await prisma.item.update({
       where: { id: params.id },
-      data: updateData as Prisma.ItemUpdateInput,
+      data,
     })
 
     invalidateMenuDataCaches(session.restaurantId)
 
     return NextResponse.json(item)
   } catch (error) {
-    if (error instanceof AzureTranslatorError) {
-      return NextResponse.json({ error: error.message }, { status: 502 })
-    }
-
     console.error('Error updating item:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
@@ -99,6 +139,3 @@ export async function DELETE(
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }
-
-
-

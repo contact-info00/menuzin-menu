@@ -6,17 +6,13 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAdminSession } from '@/lib/auth'
 import { invalidateMenuDataCaches } from '@/lib/cache-invalidation'
-import {
-  AzureTranslatorError,
-  buildCategoryCreateData,
-} from '@/lib/menu-arabic-translation'
 import { z } from 'zod'
 
 const createCategorySchema = z.object({
   sectionId: z.string().min(1),
   nameKu: z.string().min(1),
   nameEn: z.string().min(1),
-  nameAr: z.string().optional(),
+  nameAr: z.string().min(1),
   imageMediaId: z.string().optional().nullable(),
   sortOrder: z.number().optional(),
   isActive: z.boolean().optional(),
@@ -54,18 +50,16 @@ export async function POST(request: NextRequest) {
       orderBy: { sortOrder: 'desc' },
     })
 
-    const translatedData = await buildCategoryCreateData(validation.data)
-
     const category = await prisma.category.create({
       data: {
         restaurantId: session.restaurantId,
-        sectionId: translatedData.sectionId,
-        nameKu: translatedData.nameKu,
-        nameEn: translatedData.nameEn,
-        nameAr: translatedData.nameAr,
-        imageMediaId: translatedData.imageMediaId ?? null,
-        sortOrder: translatedData.sortOrder ?? (maxSortOrder ? maxSortOrder.sortOrder + 1 : 0),
-        isActive: translatedData.isActive ?? true,
+        sectionId: validation.data.sectionId,
+        nameKu: validation.data.nameKu.trim(),
+        nameEn: validation.data.nameEn.trim(),
+        nameAr: validation.data.nameAr.trim(),
+        imageMediaId: validation.data.imageMediaId ?? null,
+        sortOrder: validation.data.sortOrder ?? (maxSortOrder ? maxSortOrder.sortOrder + 1 : 0),
+        isActive: validation.data.isActive ?? true,
       },
     })
 
@@ -73,10 +67,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(category)
   } catch (error) {
-    if (error instanceof AzureTranslatorError) {
-      return NextResponse.json({ error: error.message }, { status: 502 })
-    }
-
     console.error('Error creating category:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }

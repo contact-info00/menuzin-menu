@@ -6,10 +6,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAdminSession } from '@/lib/auth'
 import { invalidateMenuDataCaches } from '@/lib/cache-invalidation'
-import {
-  AzureTranslatorError,
-  buildSectionUpdateData,
-} from '@/lib/menu-arabic-translation'
+import { trimText } from '@/lib/manual-arabic-fields'
 import { Prisma } from '@prisma/client'
 
 export async function PATCH(
@@ -40,21 +37,41 @@ export async function PATCH(
     }
 
     const body = await request.json()
-    const updateData = await buildSectionUpdateData(body, existingSection)
+    const data: Prisma.SectionUpdateInput = {}
+
+    if (body.nameKu !== undefined) {
+      const nameKu = trimText(body.nameKu)
+      if (!nameKu) {
+        return NextResponse.json({ error: 'nameKu is required' }, { status: 400 })
+      }
+      data.nameKu = nameKu
+    }
+    if (body.nameEn !== undefined) {
+      const nameEn = trimText(body.nameEn)
+      if (!nameEn) {
+        return NextResponse.json({ error: 'nameEn is required' }, { status: 400 })
+      }
+      data.nameEn = nameEn
+    }
+    if (body.nameAr !== undefined) {
+      const nameAr = trimText(body.nameAr)
+      if (!nameAr) {
+        return NextResponse.json({ error: 'nameAr is required' }, { status: 400 })
+      }
+      data.nameAr = nameAr
+    }
+    if (typeof body.sortOrder === 'number') data.sortOrder = body.sortOrder
+    if (typeof body.isActive === 'boolean') data.isActive = body.isActive
 
     const section = await prisma.section.update({
       where: { id: params.id },
-      data: updateData as Prisma.SectionUpdateInput,
+      data,
     })
 
     invalidateMenuDataCaches(session.restaurantId)
 
     return NextResponse.json(section)
   } catch (error) {
-    if (error instanceof AzureTranslatorError) {
-      return NextResponse.json({ error: error.message }, { status: 502 })
-    }
-
     console.error('Error updating section:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }

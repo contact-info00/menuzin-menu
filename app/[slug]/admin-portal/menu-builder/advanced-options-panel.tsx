@@ -26,7 +26,7 @@ type Group = AdvancedOptionsPayload['groups'][number]
 type Option = Group['options'][number]
 type Level = AdvancedOptionsPayload['levels'][number]
 
-type NameForm = { nameKu: string; nameEn: string }
+type NameForm = { nameKu: string; nameEn: string; nameAr: string }
 type OptionForm = NameForm & { priceAdjustment: string; isActive: boolean }
 type GroupForm = NameForm
 
@@ -40,6 +40,7 @@ type EditorState =
 /** Fixed internal names for the Dry–Sweet scale (not shown as editable fields). */
 const DRY_SWEET_NAME_EN = 'Dry-Sweet'
 const DRY_SWEET_NAME_KU = 'وشک-شیرین'
+const DRY_SWEET_NAME_AR = 'جاف-حلو'
 
 const ADMIN_INPUT_STYLE: CSSProperties = {
   border: '1px solid #D1D5DB',
@@ -135,10 +136,12 @@ export function AdvancedOptionsPanel({ item, isOpen, onClose }: AdvancedOptionsP
   const [groupForm, setGroupForm] = useState<GroupForm>({
     nameKu: '',
     nameEn: '',
+    nameAr: '',
   })
   const [optionForm, setOptionForm] = useState<OptionForm>({
     nameKu: '',
     nameEn: '',
+    nameAr: '',
     priceAdjustment: '',
     isActive: true,
   })
@@ -192,7 +195,7 @@ export function AdvancedOptionsPanel({ item, isOpen, onClose }: AdvancedOptionsP
   const closeEditor = () => setEditor(null)
 
   const openAddGroup = () => {
-    setGroupForm({ nameKu: '', nameEn: '' })
+    setGroupForm({ nameKu: '', nameEn: '', nameAr: '' })
     setEditor({ kind: 'add-group' })
     setOpenMenuId(null)
   }
@@ -201,13 +204,14 @@ export function AdvancedOptionsPanel({ item, isOpen, onClose }: AdvancedOptionsP
     setGroupForm({
       nameKu: group.nameKu,
       nameEn: group.nameEn,
+      nameAr: group.nameAr,
     })
     setEditor({ kind: 'edit-group', group })
     setOpenMenuId(null)
   }
 
   const openAddOption = (groupId: string) => {
-    setOptionForm({ nameKu: '', nameEn: '', priceAdjustment: '', isActive: true })
+    setOptionForm({ nameKu: '', nameEn: '', nameAr: '', priceAdjustment: '', isActive: true })
     setEditor({ kind: 'add-option', groupId })
     setOpenMenuId(null)
   }
@@ -216,6 +220,7 @@ export function AdvancedOptionsPanel({ item, isOpen, onClose }: AdvancedOptionsP
     setOptionForm({
       nameKu: option.nameKu,
       nameEn: option.nameEn,
+      nameAr: option.nameAr,
       priceAdjustment:
         option.priceAdjustment === null || option.priceAdjustment === undefined
           ? ''
@@ -227,8 +232,8 @@ export function AdvancedOptionsPanel({ item, isOpen, onClose }: AdvancedOptionsP
   }
 
   const saveGroup = async () => {
-    if (!groupForm.nameKu.trim() || !groupForm.nameEn.trim()) {
-      adminNotifyError('English and Kurdish names are required')
+    if (!groupForm.nameKu.trim() || !groupForm.nameEn.trim() || !groupForm.nameAr.trim()) {
+      adminNotifyError('English, Kurdish, and Arabic names are required')
       return
     }
 
@@ -308,8 +313,8 @@ export function AdvancedOptionsPanel({ item, isOpen, onClose }: AdvancedOptionsP
   }
 
   const saveOption = async () => {
-    if (!optionForm.nameKu.trim() || !optionForm.nameEn.trim()) {
-      adminNotifyError('English and Kurdish names are required')
+    if (!optionForm.nameKu.trim() || !optionForm.nameEn.trim() || !optionForm.nameAr.trim()) {
+      adminNotifyError('English, Kurdish, and Arabic names are required')
       return
     }
 
@@ -335,6 +340,7 @@ export function AdvancedOptionsPanel({ item, isOpen, onClose }: AdvancedOptionsP
               body: JSON.stringify({
                 nameKu: optionForm.nameKu,
                 nameEn: optionForm.nameEn,
+                nameAr: optionForm.nameAr,
                 priceAdjustment,
                 isActive: optionForm.isActive,
               }),
@@ -370,6 +376,7 @@ export function AdvancedOptionsPanel({ item, isOpen, onClose }: AdvancedOptionsP
             body: JSON.stringify({
               nameKu: optionForm.nameKu,
               nameEn: optionForm.nameEn,
+              nameAr: optionForm.nameAr,
               priceAdjustment,
               isActive: optionForm.isActive,
             }),
@@ -434,6 +441,7 @@ export function AdvancedOptionsPanel({ item, isOpen, onClose }: AdvancedOptionsP
           body: JSON.stringify({
             nameEn: DRY_SWEET_NAME_EN,
             nameKu: DRY_SWEET_NAME_KU,
+            nameAr: DRY_SWEET_NAME_AR,
             value,
           }),
         })
@@ -971,6 +979,18 @@ export function AdvancedOptionsPanel({ item, isOpen, onClose }: AdvancedOptionsP
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1" style={{ color: '#0F172A' }}>
+                    Name (Arabic)
+                  </label>
+                  <Input
+                    value={groupForm.nameAr}
+                    onChange={(e) => setGroupForm((f) => ({ ...f, nameAr: e.target.value }))}
+                    required
+                    dir="rtl"
+                    style={ADMIN_INPUT_STYLE}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1" style={{ color: '#0F172A' }}>
                     Selection
                   </label>
                   <select value="multiple" disabled style={ADMIN_SELECT_STYLE}>
@@ -1014,6 +1034,18 @@ export function AdvancedOptionsPanel({ item, isOpen, onClose }: AdvancedOptionsP
                     value={optionForm.nameEn}
                     onChange={(e) => setOptionForm((f) => ({ ...f, nameEn: e.target.value }))}
                     required
+                    style={ADMIN_INPUT_STYLE}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1" style={{ color: '#0F172A' }}>
+                    Name (Arabic)
+                  </label>
+                  <Input
+                    value={optionForm.nameAr}
+                    onChange={(e) => setOptionForm((f) => ({ ...f, nameAr: e.target.value }))}
+                    required
+                    dir="rtl"
                     style={ADMIN_INPUT_STYLE}
                   />
                 </div>

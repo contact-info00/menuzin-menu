@@ -5,11 +5,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAdminSession } from '@/lib/auth'
 import { invalidateMenuDataCaches } from '@/lib/cache-invalidation'
-import {
-  AzureTranslatorError,
-  buildNamedEntityUpdateData,
-} from '@/lib/advanced-options-translation'
 import { parseItemLevelValue } from '@/lib/advanced-options'
+import { trimText } from '@/lib/manual-arabic-fields'
 
 export async function PATCH(
   request: NextRequest,
@@ -23,12 +20,6 @@ export async function PATCH(
       select: {
         id: true,
         restaurantId: true,
-        nameKu: true,
-        nameEn: true,
-        nameAr: true,
-        value: true,
-        sortOrder: true,
-        isActive: true,
       },
     })
 
@@ -41,8 +32,6 @@ export async function PATCH(
     }
 
     const body = await request.json()
-    const named = await buildNamedEntityUpdateData(body, existing)
-
     const data: {
       nameKu?: string
       nameEn?: string
@@ -52,9 +41,27 @@ export async function PATCH(
       isActive?: boolean
     } = {}
 
-    if (typeof named.nameKu === 'string') data.nameKu = named.nameKu
-    if (typeof named.nameEn === 'string') data.nameEn = named.nameEn
-    if (typeof named.nameAr === 'string') data.nameAr = named.nameAr
+    if (body.nameKu !== undefined) {
+      const nameKu = trimText(body.nameKu)
+      if (!nameKu) {
+        return NextResponse.json({ error: 'nameKu is required' }, { status: 400 })
+      }
+      data.nameKu = nameKu
+    }
+    if (body.nameEn !== undefined) {
+      const nameEn = trimText(body.nameEn)
+      if (!nameEn) {
+        return NextResponse.json({ error: 'nameEn is required' }, { status: 400 })
+      }
+      data.nameEn = nameEn
+    }
+    if (body.nameAr !== undefined) {
+      const nameAr = trimText(body.nameAr)
+      if (!nameAr) {
+        return NextResponse.json({ error: 'nameAr is required' }, { status: 400 })
+      }
+      data.nameAr = nameAr
+    }
 
     if (body.value !== undefined) {
       const value = parseItemLevelValue(body.value)
@@ -79,9 +86,6 @@ export async function PATCH(
 
     return NextResponse.json(level)
   } catch (error) {
-    if (error instanceof AzureTranslatorError) {
-      return NextResponse.json({ error: error.message }, { status: 502 })
-    }
     console.error('Error updating item level:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }

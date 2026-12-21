@@ -5,11 +5,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAdminSession } from '@/lib/auth'
 import { invalidateMenuDataCaches } from '@/lib/cache-invalidation'
-import {
-  AzureTranslatorError,
-  buildNamedEntityCreateData,
-} from '@/lib/advanced-options-translation'
 import { parseOptionalPriceAdjustment } from '@/lib/advanced-options'
+import { trimText } from '@/lib/manual-arabic-fields'
 
 export async function POST(
   request: NextRequest,
@@ -32,12 +29,13 @@ export async function POST(
     }
 
     const body = await request.json()
-    const nameKu = typeof body.nameKu === 'string' ? body.nameKu.trim() : ''
-    const nameEn = typeof body.nameEn === 'string' ? body.nameEn.trim() : ''
+    const nameKu = trimText(body.nameKu)
+    const nameEn = trimText(body.nameEn)
+    const nameAr = trimText(body.nameAr)
 
-    if (!nameKu || !nameEn) {
+    if (!nameKu || !nameEn || !nameAr) {
       return NextResponse.json(
-        { error: 'nameKu and nameEn are required' },
+        { error: 'nameKu, nameEn, and nameAr are required' },
         { status: 400 }
       )
     }
@@ -50,8 +48,6 @@ export async function POST(
       )
     }
 
-    const names = await buildNamedEntityCreateData({ nameKu, nameEn })
-
     const maxSort = await prisma.advancedOption.aggregate({
       where: { groupId: group.id },
       _max: { sortOrder: true },
@@ -61,7 +57,9 @@ export async function POST(
       data: {
         groupId: group.id,
         restaurantId: session.restaurantId,
-        ...names,
+        nameKu,
+        nameEn,
+        nameAr,
         priceAdjustment: priceAdjustment === undefined ? null : priceAdjustment,
         sortOrder: (maxSort._max.sortOrder ?? -1) + 1,
         isActive: body.isActive === false ? false : true,
@@ -72,9 +70,6 @@ export async function POST(
 
     return NextResponse.json(option, { status: 201 })
   } catch (error) {
-    if (error instanceof AzureTranslatorError) {
-      return NextResponse.json({ error: error.message }, { status: 502 })
-    }
     console.error('Error creating advanced option:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
