@@ -7,6 +7,7 @@ import { prisma } from '@/lib/prisma'
 import { requireAdminSession } from '@/lib/auth'
 import { invalidateMenuDataCaches } from '@/lib/cache-invalidation'
 import { trimText } from '@/lib/manual-arabic-fields'
+import { resolveNamedArabicForUpdate } from '@/lib/named-arabic-translation'
 import { Prisma } from '@prisma/client'
 
 export async function PATCH(
@@ -23,6 +24,7 @@ export async function PATCH(
         nameKu: true,
         nameEn: true,
         nameAr: true,
+        nameArManual: true,
         sortOrder: true,
         isActive: true,
         imageMediaId: true,
@@ -56,13 +58,17 @@ export async function PATCH(
       }
       data.nameEn = nameEn
     }
-    if (body.nameAr !== undefined) {
-      const nameAr = trimText(body.nameAr)
-      if (!nameAr) {
-        return NextResponse.json({ error: 'nameAr is required' }, { status: 400 })
-      }
-      data.nameAr = nameAr
-    }
+    const arabic = await resolveNamedArabicForUpdate({
+      existing: {
+        nameEn: existingCategory.nameEn,
+        nameAr: existingCategory.nameAr,
+        nameArManual: existingCategory.nameArManual,
+      },
+      body,
+      entityNoun: 'category',
+    })
+    if (arabic.nameAr !== undefined) data.nameAr = arabic.nameAr
+    if (arabic.nameArManual !== undefined) data.nameArManual = arabic.nameArManual
     if (typeof body.sortOrder === 'number') data.sortOrder = body.sortOrder
     if (typeof body.isActive === 'boolean') data.isActive = body.isActive
     if (body.imageMediaId !== undefined) {
@@ -85,7 +91,10 @@ export async function PATCH(
 
     invalidateMenuDataCaches(session.restaurantId)
 
-    return NextResponse.json(category)
+    return NextResponse.json({
+      ...category,
+      ...(arabic.translationWarning ? { translationWarning: arabic.translationWarning } : {}),
+    })
   } catch (error) {
     console.error('Error updating category:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

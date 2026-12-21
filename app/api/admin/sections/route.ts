@@ -6,12 +6,13 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAdminSession } from '@/lib/auth'
 import { invalidateMenuDataCaches } from '@/lib/cache-invalidation'
+import { resolveNamedArabicForCreate } from '@/lib/named-arabic-translation'
 import { z } from 'zod'
 
 const createSectionSchema = z.object({
   nameKu: z.string().min(1),
   nameEn: z.string().min(1),
-  nameAr: z.string().min(1),
+  nameAr: z.string().optional().nullable(),
   sortOrder: z.number().optional(),
   isActive: z.boolean().optional(),
 })
@@ -35,12 +36,19 @@ export async function POST(request: NextRequest) {
       orderBy: { sortOrder: 'desc' },
     })
 
+    const arabic = await resolveNamedArabicForCreate({
+      nameEn: validation.data.nameEn,
+      nameAr: validation.data.nameAr,
+      entityNoun: 'section',
+    })
+
     const section = await prisma.section.create({
       data: {
         restaurantId: session.restaurantId,
         nameKu: validation.data.nameKu.trim(),
         nameEn: validation.data.nameEn.trim(),
-        nameAr: validation.data.nameAr.trim(),
+        nameAr: arabic.nameAr,
+        nameArManual: arabic.nameArManual,
         sortOrder: validation.data.sortOrder ?? (maxSortOrder ? maxSortOrder.sortOrder + 1 : 0),
         isActive: validation.data.isActive ?? true,
       },
@@ -48,7 +56,10 @@ export async function POST(request: NextRequest) {
 
     invalidateMenuDataCaches(session.restaurantId)
 
-    return NextResponse.json(section)
+    return NextResponse.json({
+      ...section,
+      ...(arabic.translationWarning ? { translationWarning: arabic.translationWarning } : {}),
+    })
   } catch (error) {
     console.error('Error creating section:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

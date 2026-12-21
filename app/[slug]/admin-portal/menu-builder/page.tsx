@@ -971,10 +971,13 @@ export default function MenuBuilderPage() {
           throw new Error(error.error || 'Failed to create section')
         }
 
-        return response.json() as Promise<Section>
+        return response.json() as Promise<Section & { translationWarning?: string }>
       },
       onSuccess: (createdSection) => {
         addSectionToState(createdSection)
+        if (createdSection.translationWarning) {
+          adminNotifyError(createdSection.translationWarning)
+        }
       },
       onError: () => {
         setSectionForm(formDataToSave)
@@ -1006,10 +1009,13 @@ export default function MenuBuilderPage() {
           throw new Error(error.error || 'Failed to create category')
         }
 
-        return response.json() as Promise<Category>
+        return response.json() as Promise<Category & { translationWarning?: string }>
       },
       onSuccess: (createdCategory) => {
         addCategoryToState(sectionIdToSave, createdCategory)
+        if (createdCategory.translationWarning) {
+          adminNotifyError(createdCategory.translationWarning)
+        }
       },
       onError: () => {
         setCategoryForm(formDataToSave)
@@ -1221,10 +1227,13 @@ export default function MenuBuilderPage() {
           throw new Error(error.error || 'Failed to update section')
         }
 
-        return response.json() as Promise<Section>
+        return response.json() as Promise<Section & { translationWarning?: string }>
       },
       onSuccess: (updatedSection) => {
         replaceSectionInState(updatedSection)
+        if (updatedSection.translationWarning) {
+          adminNotifyError(updatedSection.translationWarning)
+        }
       },
       onError: () => {
         setEditSectionForm(formDataToSave)
@@ -1255,10 +1264,13 @@ export default function MenuBuilderPage() {
           throw new Error(error.error || 'Failed to update category')
         }
 
-        return response.json() as Promise<Category>
+        return response.json() as Promise<Category & { translationWarning?: string }>
       },
       onSuccess: (updatedCategory) => {
         replaceCategoryInState(categoryIdToSave, updatedCategory)
+        if (updatedCategory.translationWarning) {
+          adminNotifyError(updatedCategory.translationWarning)
+        }
       },
       onError: () => {
         setEditCategoryForm(formDataToSave)
@@ -1537,7 +1549,6 @@ export default function MenuBuilderPage() {
                 <Input
                   value={sectionForm.nameAr}
                   onChange={(e) => setSectionForm({ ...sectionForm, nameAr: e.target.value })}
-                  required
                   dir="rtl"
                   style={{
                     border: '1px solid #D1D5DB',
@@ -1644,7 +1655,6 @@ export default function MenuBuilderPage() {
                 <Input
                   value={categoryForm.nameAr}
                   onChange={(e) => setCategoryForm({ ...categoryForm, nameAr: e.target.value })}
-                  required
                   dir="rtl"
                   style={{
                     border: '1px solid #D1D5DB',
@@ -1959,7 +1969,6 @@ export default function MenuBuilderPage() {
                 <Input
                   value={editSectionForm.nameAr}
                   onChange={(e) => setEditSectionForm({ ...editSectionForm, nameAr: e.target.value })}
-                  required
                   dir="rtl"
                   style={{
                     border: '1px solid #D1D5DB',
@@ -2057,7 +2066,6 @@ export default function MenuBuilderPage() {
                 <Input
                   value={editCategoryForm.nameAr}
                   onChange={(e) => setEditCategoryForm({ ...editCategoryForm, nameAr: e.target.value })}
-                  required
                   dir="rtl"
                   style={{
                     border: '1px solid #D1D5DB',
