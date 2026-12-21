@@ -44,7 +44,7 @@ export async function resolveItemArabicForCreate(input: {
       nameAr: submittedNameAr || nameEn,
       descriptionAr: submittedDescriptionAr,
       nameArManual,
-      descriptionArManual: descriptionArManual || !descriptionEn,
+      descriptionArManual,
     }
   }
 
@@ -60,7 +60,7 @@ export async function resolveItemArabicForCreate(input: {
         ? submittedDescriptionAr
         : translated.description_ar || null,
       nameArManual,
-      descriptionArManual: descriptionArManual || !descriptionEn,
+      descriptionArManual,
     }
   } catch (error) {
     console.error('[Item Arabic] Create translation failed')
@@ -68,7 +68,7 @@ export async function resolveItemArabicForCreate(input: {
       nameAr: submittedNameAr || nameEn,
       descriptionAr: submittedDescriptionAr,
       nameArManual,
-      descriptionArManual: descriptionArManual || !descriptionEn,
+      descriptionArManual,
       translationWarning: warningFromError(error),
     }
   }
@@ -101,9 +101,12 @@ export async function resolveItemArabicForUpdate(input: {
 
   const nameArCleared = nameArProvided && !submittedNameAr
   const nameArEdited = nameArProvided && submittedNameAr !== normalizeText(existing.nameAr) && !nameArCleared
+  const descriptionArCleared = descriptionArProvided && !normalizeText(submittedDescriptionAr)
   const descriptionArEdited =
     descriptionArProvided &&
+    Boolean(normalizeText(submittedDescriptionAr)) &&
     normalizeText(submittedDescriptionAr) !== normalizeText(existing.descriptionAr)
+  const existingDescriptionArEmpty = !normalizeText(existing.descriptionAr)
 
   const nameEnChanged = nextNameEn !== normalizeText(existing.nameEn)
   const descriptionEnChanged = normalizeText(nextDescriptionEn) !== normalizeText(existing.descriptionEn)
@@ -125,10 +128,21 @@ export async function resolveItemArabicForUpdate(input: {
 
   const shouldTranslateName =
     !nameArEdited && (nameArCleared || (nameEnChanged && !existing.nameArManual))
+  // Empty or cleared Arabic descriptions should be filled from English, even when
+  // older items were marked manual before a description existed.
   const shouldTranslateDescription =
-    descriptionEnChanged && !descriptionArEdited && !existing.descriptionArManual
+    !descriptionArEdited &&
+    Boolean(nextDescriptionEn) &&
+    (descriptionArCleared ||
+      existingDescriptionArEmpty ||
+      (descriptionEnChanged && !existing.descriptionArManual))
+  const shouldClearDescription =
+    descriptionEnChanged &&
+    !nextDescriptionEn &&
+    !descriptionArEdited &&
+    (!existing.descriptionArManual || existingDescriptionArEmpty || descriptionArCleared)
 
-  if (!shouldTranslateName && !shouldTranslateDescription) {
+  if (!shouldTranslateName && !shouldTranslateDescription && !shouldClearDescription) {
     const result: Partial<ItemArabicResolution> = {}
     if (nameArEdited) {
       result.nameAr = nameAr
@@ -141,10 +155,10 @@ export async function resolveItemArabicForUpdate(input: {
     return result
   }
 
-  if (shouldTranslateDescription && !nextDescriptionEn) {
+  if (shouldClearDescription) {
     descriptionAr = null
     descriptionArManual = false
-    if (!shouldTranslateName) {
+    if (!shouldTranslateName && !shouldTranslateDescription) {
       return { descriptionAr: null, descriptionArManual: false }
     }
   }
@@ -166,7 +180,7 @@ export async function resolveItemArabicForUpdate(input: {
 
     return {
       ...(shouldTranslateName || nameArEdited ? { nameAr, nameArManual } : {}),
-      ...(shouldTranslateDescription || descriptionArEdited
+      ...(shouldTranslateDescription || shouldClearDescription || descriptionArEdited
         ? { descriptionAr, descriptionArManual }
         : {}),
     }
@@ -175,6 +189,7 @@ export async function resolveItemArabicForUpdate(input: {
     return {
       ...(nameArEdited ? { nameAr, nameArManual: true } : {}),
       ...(descriptionArEdited ? { descriptionAr, descriptionArManual: true } : {}),
+      ...(shouldClearDescription ? { descriptionAr: null, descriptionArManual: false } : {}),
       translationWarning: warningFromError(error),
     }
   }
