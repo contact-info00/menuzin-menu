@@ -100,18 +100,18 @@ async function fetchMenuStructure(restaurantId: string): Promise<{
   return { sections, uiSettings }
 }
 
-async function fetchSectionItems(
-  restaurantId: string,
-  sectionId: string
-): Promise<MenuItem[]> {
+async function fetchActiveMenuItems(restaurantId: string): Promise<MenuItem[]> {
   const items = await prisma.item.findMany({
     where: {
       restaurantId,
       isActive: true,
       category: {
-        sectionId,
         isActive: true,
         restaurantId,
+        section: {
+          isActive: true,
+          restaurantId,
+        },
       },
     },
     select: PUBLIC_MENU_ITEM_SELECT,
@@ -164,13 +164,11 @@ async function loadMenuPageData(slug: string): Promise<MenuPageData | null> {
   const defaultSection = pickDefaultSection(sections)
   const defaultCategory = pickDefaultCategory(defaultSection)
 
-  let initialCategoryItems: Record<string, MenuItem[]> = {}
-  let initialAllItems: MenuItem[] = []
-
-  if (defaultSection) {
-    initialAllItems = await fetchSectionItems(restaurant.id, defaultSection.id)
-    initialCategoryItems = groupItemsByCategory(initialAllItems)
-  }
+  // This restaurant menu is small, so every active section's items travel with the
+  // first page. Food still renders immediately, and Drinks/Shisha switches stay instant.
+  const initialAllItems = await fetchActiveMenuItems(restaurant.id)
+  const initialCategoryItems = groupItemsByCategory(initialAllItems)
+  const initialLoadedSectionIds = sections.map((section) => section.id)
 
   return {
     restaurant: {
@@ -189,13 +187,14 @@ async function loadMenuPageData(slug: string): Promise<MenuPageData | null> {
     initialCategoryId: defaultCategory?.id ?? null,
     initialCategoryItems,
     initialAllItems,
+    initialLoadedSectionIds,
   }
 }
 
 export async function getMenuPageData(slug: string): Promise<MenuPageData | null> {
   const getCachedMenuPage = unstable_cache(
     () => loadMenuPageData(slug),
-    [`menu-page-v2-${slug}`],
+    [`menu-page-v3-${slug}`],
     {
       tags: [
         'menu',

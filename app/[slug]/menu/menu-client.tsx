@@ -94,12 +94,18 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
   )
   const categoryItemsCacheRef = useRef<Map<string, Item[]>>(mapInitialCategoryCache(initialData.initialCategoryItems))
   const loadedSectionsRef = useRef<Set<string>>(
-    new Set(initialData.initialSectionId ? [initialData.initialSectionId] : [])
+    new Set(
+      initialData.initialLoadedSectionIds?.length
+        ? initialData.initialLoadedSectionIds
+        : initialData.initialSectionId
+          ? [initialData.initialSectionId]
+          : []
+    )
   )
   // A set rather than a single id: switching A -> B -> C leaves B in flight, and returning to B
   // before it lands would otherwise start a second identical request for it.
   const fetchingSectionsRef = useRef<Set<string>>(new Set())
-  const [loadingSectionId, setLoadingSectionId] = useState<string | null>(null)
+  const [loadingSectionIds, setLoadingSectionIds] = useState<Set<string>>(() => new Set())
   // Track background image load state for logo priority control
   const [bgLoaded, setBgLoaded] = useState(false)
   
@@ -167,7 +173,7 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
   const ignoreCategoryObserverRef = useRef(false)
   const sectionSwitchResetRef = useRef(false)
 
-  // Fetch all items for a section in one batched request (other sections after SSR initial load)
+  // Fallback fetch for a section whose items were not included in the first page.
   const fetchSectionItems = useCallback(async (sectionId: string) => {
     if (!slug || !sectionId) return
 
@@ -176,7 +182,11 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
     }
 
     fetchingSectionsRef.current.add(sectionId)
-    setLoadingSectionId(sectionId)
+    setLoadingSectionIds((prev) => {
+      const next = new Set(prev)
+      next.add(sectionId)
+      return next
+    })
 
     try {
       const res = await fetch(
@@ -220,7 +230,12 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
       console.error('Error fetching section items:', error)
     } finally {
       fetchingSectionsRef.current.delete(sectionId)
-      setLoadingSectionId((current) => (current === sectionId ? null : current))
+      setLoadingSectionIds((prev) => {
+        if (!prev.has(sectionId)) return prev
+        const next = new Set(prev)
+        next.delete(sectionId)
+        return next
+      })
     }
   }, [slug])
 
@@ -349,8 +364,17 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
     }
   }, [activeSectionId, fetchSectionItems])
 
+  // If any section is missing from the first page, load the rest together in the background.
   useEffect(() => {
-    if (!activeSectionId || loadingSectionId === activeSectionId) return
+    for (const section of sections) {
+      if (!section?.id || section.isActive === false) continue
+      if (loadedSectionsRef.current.has(section.id)) continue
+      void fetchSectionItems(section.id)
+    }
+  }, [sections, fetchSectionItems])
+
+  useEffect(() => {
+    if (!activeSectionId || loadingSectionIds.has(activeSectionId)) return
     if (!loadedSectionsRef.current.has(activeSectionId)) return
 
     const section = sections.find((entry) => entry.id === activeSectionId)
@@ -371,7 +395,7 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
       }
       return sortedCategories[0].id
     })
-  }, [activeSectionId, loadingSectionId, sections, categoryItemsCache])
+  }, [activeSectionId, loadingSectionIds, sections, categoryItemsCache])
 
   const releaseCategoryObserverLock = useCallback(() => {
     ignoreCategoryObserverRef.current = false
@@ -382,7 +406,7 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
   useLayoutEffect(() => {
     if (!sectionSwitchResetRef.current) return
     restoreWindowScrollInstant(0)
-  }, [activeSectionId, loadingSectionId, categoryItemsCache])
+  }, [activeSectionId, loadingSectionIds, categoryItemsCache])
 
   // Resume scroll-spy only after the customer starts browsing the new section.
   useEffect(() => {
@@ -1175,7 +1199,7 @@ export function MenuPageClient({ slug, initialLang, initialData }: MenuPageClien
               const hasItems = items.length > 0
               // Skeletons only while this section's items request is in flight — never after load.
               const showLoadingSkeletons =
-                !hasItems && loadingSectionId !== null && loadingSectionId === activeSectionId
+                !hasItems && activeSectionId !== null && loadingSectionIds.has(activeSectionId)
               const skeletonCount = 6
               
               return (

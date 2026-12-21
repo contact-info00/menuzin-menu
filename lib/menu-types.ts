@@ -123,6 +123,8 @@ export interface MenuPageInitialData {
   initialCategoryId: string | null
   initialCategoryItems: Record<string, MenuItem[]>
   initialAllItems: MenuItem[]
+  /** Section ids whose items are already inside this first-page payload. */
+  initialLoadedSectionIds: string[]
 }
 
 export function parseMenuLanguage(value: string | undefined | null): Language {
