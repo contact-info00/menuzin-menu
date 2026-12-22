@@ -7,6 +7,7 @@ import { Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Language, languages } from '@/lib/i18n'
+import { TrackPageView } from '@/components/track-page-view'
 
 const emojis = ['😍', '😊', '😐', '😕', '😢']
 
@@ -95,6 +96,7 @@ export default function FeedbackPage() {
 
   return (
     <div className="min-h-screen p-4" style={{ backgroundColor: 'var(--app-bg, #400810)' }}>
+      <TrackPageView slug={slug} page="feedback" />
       <div className="max-w-2xl mx-auto">
         <div 
           className="mb-6 backdrop-blur-xl rounded-2xl p-4 border"

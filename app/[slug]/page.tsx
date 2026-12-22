@@ -8,6 +8,7 @@ import { WelcomeLanguageButtons } from './welcome-language-buttons'
 import { SocialMediaIcons } from '@/components/social-media-icons'
 import { RestaurantData } from '@/lib/get-restaurant-data'
 import { getCachedThemeForSlug, DEFAULT_THEME } from '@/lib/theme-server'
+import { TrackPageView } from '@/components/track-page-view'
 
 // ISR: welcome content changes infrequently; admin saves trigger tag invalidation.
 export const revalidate = 30
@@ -93,6 +94,7 @@ export default async function WelcomePage({ params }: PageProps) {
 
     return (
       <WelcomeClient restaurant={restaurantData}>
+        <TrackPageView slug={slug} page="welcome" />
         <WelcomeLogo restaurant={restaurantData} isLoaded={true} />
         <WelcomeText restaurant={restaurantData} isLoaded={true} />
         <WelcomeLanguageButtons

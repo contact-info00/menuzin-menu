@@ -5,6 +5,7 @@ import { parseMenuLanguage, type MenuPageInitialData } from '@/lib/menu-types'
 import { getCachedThemeForSlug, toMenuTheme } from '@/lib/theme-server'
 import { kurdishMenuFont } from '@/lib/kurdish-menu-font'
 import { MenuPageClient } from './menu-client'
+import { TrackPageView } from '@/components/track-page-view'
 
 export const revalidate = 30
 export const runtime = 'nodejs'
@@ -51,6 +52,7 @@ export default async function MenuPage({ params, searchParams }: MenuPageProps) 
         />
       ) : null}
       <div className={kurdishMenuFont.variable}>
+        <TrackPageView slug={slug} page="menu" />
         <MenuPageClient slug={slug} initialLang={initialLang} initialData={initialData} />
       </div>
     </>

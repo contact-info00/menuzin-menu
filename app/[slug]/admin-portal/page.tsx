@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
-import { Menu, MessageSquare, Settings, LogOut, Type, Palette } from 'lucide-react'
+import { Menu, MessageSquare, Settings, LogOut, Type, Palette, BarChart3 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import toast from 'react-hot-toast'
 import { useAdmin } from './admin-context'
@@ -94,6 +94,35 @@ export default function AdminDashboard() {
             </h2>
             <p style={{ color: '#475569' }}>
               Manage sections, categories, and items
+            </p>
+          </button>
+
+          <button
+            onClick={() => router.push(`/${slug}/admin-portal/statistics`)}
+            className="admin-card text-left group transition-all hover:scale-[1.02]"
+            style={{
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #D1D5DB',
+              borderRadius: '0.75rem',
+              padding: '1.5rem',
+              boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)',
+              cursor: 'pointer',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
+              e.currentTarget.style.borderColor = '#27C499'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.boxShadow = '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
+              e.currentTarget.style.borderColor = '#D1D5DB'
+            }}
+          >
+            <BarChart3 className="w-8 h-8 mb-4 group-hover:scale-110 transition-transform" style={{ color: '#27C499' }} />
+            <h2 className="text-xl font-bold mb-2" style={{ color: '#0F172A' }}>
+              Statistics
+            </h2>
+            <p style={{ color: '#475569' }}>
+              Link opens, menu visits, and feedback
             </p>
           </button>
 

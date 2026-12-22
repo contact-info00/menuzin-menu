@@ -52,6 +52,19 @@ model Restaurant {
   themes                               Theme?
   uiSettings                           UiSettings?
   adminUsers                           AdminUser[]
+  pageViews                            PageView[]
+}
+
+model PageView {
+  id           String     @id @default(cuid())
+  restaurantId String
+  page         String
+  day          DateTime   @db.Date
+  count        Int        @default(0)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([restaurantId, page, day])
+  @@index([restaurantId, day])
 }
 
 model Section {

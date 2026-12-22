@@ -84,6 +84,27 @@ async function runSchemaInitialization(prisma: PrismaClient): Promise<void> {
     console.warn('[DB INIT] Failed to ensure UiSettings bottom nav columns:', error)
   }
 
+  try {
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "PageView" (
+        "id" TEXT NOT NULL,
+        "restaurantId" TEXT NOT NULL,
+        "page" TEXT NOT NULL,
+        "day" DATE NOT NULL,
+        "count" INTEGER NOT NULL DEFAULT 0,
+        CONSTRAINT "PageView_pkey" PRIMARY KEY ("id")
+      );
+    `)
+    await prisma.$executeRawUnsafe(
+      'CREATE UNIQUE INDEX IF NOT EXISTS "PageView_restaurantId_page_day_key" ON "PageView"("restaurantId", "page", "day");'
+    )
+    await prisma.$executeRawUnsafe(
+      'CREATE INDEX IF NOT EXISTS "PageView_restaurantId_day_idx" ON "PageView"("restaurantId", "day");'
+    )
+  } catch (error) {
+    console.warn('[DB INIT] Failed to ensure PageView table:', error)
+  }
+
   console.log(`[DB INIT] Schema compatibility DDL finished in ${Date.now() - started}ms`)
 }
 

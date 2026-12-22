@@ -19,6 +19,7 @@ function AdminRoutePrefetcher() {
       `/${slug}/admin-portal/theme`,
       `/${slug}/admin-portal/typography`,
       `/${slug}/admin-portal/feedback`,
+      `/${slug}/admin-portal/statistics`,
     ]
 
     routes.forEach((route) => {
