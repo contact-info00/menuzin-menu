@@ -7,6 +7,7 @@ import { getAdminMenuName } from '@/lib/admin-display-name'
 import {
   DndContext,
   closestCenter,
+  type CollisionDetection,
   DragEndEvent,
   DragMoveEvent,
   DragOverlay,
@@ -15,8 +16,32 @@ import {
   type SensorOptions,
 } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { SortableCategory, SortableItem, SortableSection, type GripHandlers } from './menu-builder-rows'
+import { SortableCategory, SortableItem, SortableSection, type GripHandlers, type SortableDragData } from './menu-builder-rows'
 import type { Category, Item, MenuEntityType, MenuRowType, Section } from './menu-builder-types'
+
+/** Keep item/category/section drags colliding only with siblings of the same type. */
+const sameListCollisionDetection: CollisionDetection = (args) => {
+  const activeData = args.active.data.current as SortableDragData | undefined
+  if (!activeData?.type) {
+    return closestCenter(args)
+  }
+
+  const droppableContainers = args.droppableContainers.filter((container) => {
+    const data = container.data.current as SortableDragData | undefined
+    if (data?.type !== activeData.type) {
+      return false
+    }
+    if (activeData.type === 'section') {
+      return true
+    }
+    return data.parentId === activeData.parentId
+  })
+
+  return closestCenter({
+    ...args,
+    droppableContainers,
+  })
+}
 
 function AddRowButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
@@ -110,7 +135,7 @@ export const MenuTree = memo(function MenuTree({
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCenter}
+      collisionDetection={sameListCollisionDetection}
       onDragStart={onDragStart}
       onDragMove={onDragMove}
       onDragEnd={onDragEnd}
@@ -153,6 +178,7 @@ export const MenuTree = memo(function MenuTree({
                         <div key={category.id} className="space-y-2">
                           <SortableCategory
                             category={category}
+                            sectionId={section.id}
                             isExpanded={expandedCategories.has(category.id)}
                             isHolding={holdingId === category.id && holdingType === 'category'}
                             isMenuOpen={openMenuId === category.id && openMenuType === 'category'}
@@ -177,6 +203,7 @@ export const MenuTree = memo(function MenuTree({
                                       <SortableItem
                                         key={item.id}
                                         item={item}
+                                        categoryId={category.id}
                                         isHolding={holdingId === item.id && holdingType === 'item'}
                                         grip={grip}
                                         onEditItem={onEditItem}

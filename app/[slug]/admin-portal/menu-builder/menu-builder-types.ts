@@ -12,6 +12,7 @@ export interface Item {
   imageR2Url?: string | null
   sortOrder: number
   isActive: boolean
+  createdAt?: string
 }
 
 export interface Category {

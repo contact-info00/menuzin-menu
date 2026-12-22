@@ -758,17 +758,22 @@ export default function MenuBuilderPage() {
     lastPointerYRef.current = null
 
     const { active, over } = event
+    const activeId = String(active.id)
+    const overId = over ? String(over.id) : null
     
-    if (!over || active.id === over.id) {
+    if (!overId || activeId === overId) {
       setActiveId(null)
       setActiveType(null)
       return
     }
 
+    const draggedSection = sections.some(s => s.id === activeId)
+    const draggedCategory = sections.some(s => s.categories.some(c => c.id === activeId))
+
     try {
-      if (activeType === 'section') {
-        const oldIndex = sections.findIndex(s => s.id === active.id)
-        const newIndex = sections.findIndex(s => s.id === over.id)
+      if (draggedSection) {
+        const oldIndex = sections.findIndex(s => s.id === activeId)
+        const newIndex = sections.findIndex(s => s.id === overId)
         
         if (oldIndex !== -1 && newIndex !== -1) {
           const previousSections = sections
@@ -783,6 +788,7 @@ export default function MenuBuilderPage() {
           const response = await fetch('/api/admin/sections/reorder', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
             body: JSON.stringify({ items: reorderData }),
           })
 
@@ -794,11 +800,11 @@ export default function MenuBuilderPage() {
           
           adminNotifySuccess('✓ Sections reordered')
         }
-      } else if (activeType === 'category') {
-        const section = sections.find(s => s.categories.some(c => c.id === active.id))
+      } else if (draggedCategory) {
+        const section = sections.find(s => s.categories.some(c => c.id === activeId))
         if (section) {
-          const oldIndex = section.categories.findIndex(c => c.id === active.id)
-          const newIndex = section.categories.findIndex(c => c.id === over.id)
+          const oldIndex = section.categories.findIndex(c => c.id === activeId)
+          const newIndex = section.categories.findIndex(c => c.id === overId)
           
           if (oldIndex !== -1 && newIndex !== -1) {
             const previousSections = sections
@@ -832,15 +838,15 @@ export default function MenuBuilderPage() {
             adminNotifySuccess('✓ Categories reordered')
           }
         }
-      } else if (activeType === 'item') {
+      } else {
         const section = sections.find(s => 
-          s.categories.some(c => c.items.some(i => i.id === active.id))
+          s.categories.some(c => c.items.some(i => i.id === activeId))
         )
-        const category = section?.categories.find(c => c.items.some(i => i.id === active.id))
+        const category = section?.categories.find(c => c.items.some(i => i.id === activeId))
         
         if (section && category) {
-          const oldIndex = category.items.findIndex(i => i.id === active.id)
-          const newIndex = category.items.findIndex(i => i.id === over.id)
+          const oldIndex = category.items.findIndex(i => i.id === activeId)
+          const newIndex = category.items.findIndex(i => i.id === overId)
           
           if (oldIndex !== -1 && newIndex !== -1) {
             const previousSections = sections
@@ -899,7 +905,7 @@ export default function MenuBuilderPage() {
     // Restore page scroll after drag
     document.body.style.overflow = ''
     document.body.style.touchAction = ''
-  }, [sections, activeType])
+  }, [sections])
 
   const handleGripMouseDown = useCallback((e: React.MouseEvent, id: string, type: MenuEntityType) => {
     // Allow dnd-kit to handle the drag - don't stop propagation
@@ -1245,6 +1251,98 @@ export default function MenuBuilderPage() {
         setEditingSection(sectionIdToSave)
       },
     })
+  }
+
+  const handleSortCategoryItems = async (
+    categoryId: string,
+    mode: 'price-asc' | 'newest'
+  ) => {
+    const section = sections.find((s) => s.categories.some((c) => c.id === categoryId))
+    const category = section?.categories.find((c) => c.id === categoryId)
+
+    if (!section || !category) {
+      adminNotifyError('✕ Category not found.')
+      return
+    }
+
+    if (category.items.length < 2) {
+      adminNotifyError('✕ This category needs at least 2 items to sort.')
+      return
+    }
+
+    const previousSections = sections
+    const sortedItems = [...category.items]
+      .sort((a, b) => {
+        if (mode === 'price-asc') {
+          if (a.price !== b.price) {
+            return a.price - b.price
+          }
+          return 0
+        }
+
+        const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0
+        const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0
+        return bTime - aTime
+      })
+      .map((item, index) => ({ ...item, sortOrder: index }))
+
+    const unchanged = sortedItems.every((item, index) => item.id === category.items[index]?.id)
+    if (unchanged) {
+      adminNotifySuccess(
+        mode === 'price-asc'
+          ? '✓ Items already sorted by lowest price'
+          : '✓ Items already sorted from newest to oldest'
+      )
+      return
+    }
+
+    setSections((prev) =>
+      prev.map((s) =>
+        s.id === section.id
+          ? {
+              ...s,
+              categories: s.categories.map((c) =>
+                c.id === category.id ? { ...c, items: sortedItems } : c
+              ),
+            }
+          : s
+      )
+    )
+    setExpandedCategories((prev) => {
+      const next = new Set(prev)
+      next.add(categoryId)
+      return next
+    })
+
+    try {
+      const response = await fetch('/api/admin/items/reorder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          items: sortedItems.map((item, index) => ({
+            id: item.id,
+            sortOrder: index,
+          })),
+        }),
+      })
+
+      if (!response.ok) {
+        setSections(previousSections)
+        const errorData = await response.json().catch(() => ({}))
+        throw new Error(errorData.error || 'Failed to sort items')
+      }
+
+      adminNotifySuccess(
+        mode === 'price-asc'
+          ? '✓ Items sorted from lowest to highest price'
+          : '✓ Items sorted from newest to oldest'
+      )
+    } catch (error) {
+      console.error('Category item sort error:', error)
+      setSections(previousSections)
+      adminNotifyError('✕ Failed to sort items. Please try again.')
+    }
   }
 
   const handleUpdateCategory = async (e: React.FormEvent, categoryId: string) => {
@@ -2098,6 +2196,32 @@ export default function MenuBuilderPage() {
                 <p className="mt-1 text-xs" style={{ color: '#64748B' }}>
                   Optional. Leave empty to translate automatically from English.
                 </p>
+              </div>
+              <div className="space-y-2 rounded-xl border p-3" style={{ borderColor: '#D1D5DB', backgroundColor: '#F8FAFC' }}>
+                <div>
+                  <p className="text-sm font-medium" style={{ color: '#0F172A' }}>
+                    Sort items in this category
+                  </p>
+                  <p className="mt-1 text-xs" style={{ color: '#64748B' }}>
+                    Only items in this category are reordered.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full justify-center"
+                  onClick={() => handleSortCategoryItems(editingCategory, 'price-asc')}
+                >
+                  Lowest price to highest price
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full justify-center"
+                  onClick={() => handleSortCategoryItems(editingCategory, 'newest')}
+                >
+                  Newest item added to oldest
+                </Button>
               </div>
               <div className="flex gap-2 pt-2">
                 <Button 

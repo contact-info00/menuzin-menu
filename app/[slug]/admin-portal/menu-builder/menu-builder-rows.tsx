@@ -183,6 +183,11 @@ export interface SortableSectionProps {
   onCloseRowMenu: () => void
 }
 
+export interface SortableDragData {
+  type: MenuEntityType
+  parentId?: string
+}
+
 export const SortableSection = memo(function SortableSection({
   section,
   isExpanded,
@@ -198,6 +203,7 @@ export const SortableSection = memo(function SortableSection({
 }: SortableSectionProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: section.id,
+    data: { type: 'section' } satisfies SortableDragData,
   })
 
   return (
@@ -256,6 +262,7 @@ export const SortableSection = memo(function SortableSection({
 
 export interface SortableCategoryProps {
   category: Category
+  sectionId: string
   isExpanded: boolean
   isHolding: boolean
   isMenuOpen: boolean
@@ -270,6 +277,7 @@ export interface SortableCategoryProps {
 
 export const SortableCategory = memo(function SortableCategory({
   category,
+  sectionId,
   isExpanded,
   isHolding,
   isMenuOpen,
@@ -283,6 +291,7 @@ export const SortableCategory = memo(function SortableCategory({
 }: SortableCategoryProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: category.id,
+    data: { type: 'category', parentId: sectionId } satisfies SortableDragData,
   })
 
   return (
@@ -344,6 +353,7 @@ export const SortableCategory = memo(function SortableCategory({
 
 export interface SortableItemProps {
   item: Item
+  categoryId: string
   isHolding: boolean
   grip: GripHandlers
   onEditItem: (item: Item) => void
@@ -355,6 +365,7 @@ export interface SortableItemProps {
 
 export const SortableItem = memo(function SortableItem({
   item,
+  categoryId,
   isHolding,
   grip,
   onEditItem,
@@ -365,6 +376,7 @@ export const SortableItem = memo(function SortableItem({
 }: SortableItemProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
+    data: { type: 'item', parentId: categoryId } satisfies SortableDragData,
   })
 
   // Check R2 URL first, then fall back to old media ID

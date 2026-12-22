@@ -55,6 +55,7 @@ export async function GET() {
                 imageR2Url: true,
                 sortOrder: true,
                 isActive: true,
+                createdAt: true,
               },
               orderBy: {
                 sortOrder: 'asc',
