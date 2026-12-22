@@ -1255,7 +1255,7 @@ export default function MenuBuilderPage() {
 
   const handleSortCategoryItems = async (
     categoryId: string,
-    mode: 'price-asc' | 'newest'
+    mode: 'price-asc' | 'price-desc' | 'newest' | 'oldest'
   ) => {
     const section = sections.find((s) => s.categories.some((c) => c.id === categoryId))
     const category = section?.categories.find((c) => c.id === categoryId)
@@ -1273,26 +1273,30 @@ export default function MenuBuilderPage() {
     const previousSections = sections
     const sortedItems = [...category.items]
       .sort((a, b) => {
-        if (mode === 'price-asc') {
+        if (mode === 'price-asc' || mode === 'price-desc') {
           if (a.price !== b.price) {
-            return a.price - b.price
+            return mode === 'price-asc' ? a.price - b.price : b.price - a.price
           }
           return 0
         }
 
         const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0
         const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0
-        return bTime - aTime
+        return mode === 'newest' ? bTime - aTime : aTime - bTime
       })
       .map((item, index) => ({ ...item, sortOrder: index }))
 
     const unchanged = sortedItems.every((item, index) => item.id === category.items[index]?.id)
     if (unchanged) {
-      adminNotifySuccess(
+      const alreadySortedMessage =
         mode === 'price-asc'
           ? '✓ Items already sorted by lowest price'
-          : '✓ Items already sorted from newest to oldest'
-      )
+          : mode === 'price-desc'
+            ? '✓ Items already sorted by highest price'
+            : mode === 'newest'
+              ? '✓ Items already sorted from newest to oldest'
+              : '✓ Items already sorted from oldest to newest'
+      adminNotifySuccess(alreadySortedMessage)
       return
     }
 
@@ -1333,11 +1337,15 @@ export default function MenuBuilderPage() {
         throw new Error(errorData.error || 'Failed to sort items')
       }
 
-      adminNotifySuccess(
+      const sortedMessage =
         mode === 'price-asc'
           ? '✓ Items sorted from lowest to highest price'
-          : '✓ Items sorted from newest to oldest'
-      )
+          : mode === 'price-desc'
+            ? '✓ Items sorted from highest to lowest price'
+            : mode === 'newest'
+              ? '✓ Items sorted from newest to oldest'
+              : '✓ Items sorted from oldest to newest'
+      adminNotifySuccess(sortedMessage)
     } catch (error) {
       console.error('Category item sort error:', error)
       setSections(previousSections)
@@ -2218,9 +2226,25 @@ export default function MenuBuilderPage() {
                   type="button"
                   variant="outline"
                   className="w-full justify-center"
+                  onClick={() => handleSortCategoryItems(editingCategory, 'price-desc')}
+                >
+                  Highest price to lowest price
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full justify-center"
                   onClick={() => handleSortCategoryItems(editingCategory, 'newest')}
                 >
                   Newest item added to oldest
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full justify-center"
+                  onClick={() => handleSortCategoryItems(editingCategory, 'oldest')}
+                >
+                  Oldest item added to newest
                 </Button>
               </div>
               <div className="flex gap-2 pt-2">
