@@ -281,10 +281,11 @@ export default function FeedbackPage() {
           <Button
             type="submit"
             disabled={isSubmitting || staffRating === 0 || serviceRating === 0 || hygieneRating === 0}
-            className="w-full text-sm sm:text-base"
+            className="w-full text-sm sm:text-base border-2"
             style={{
               backgroundColor: 'var(--auto-primary, #800020)',
               color: 'var(--auto-primary-text, #FFFFFF)',
+              borderColor: 'var(--app-bg, #400810)',
             }}
             onMouseEnter={(e) => {
               if (!e.currentTarget.disabled) {
