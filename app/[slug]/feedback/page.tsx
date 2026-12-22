@@ -285,7 +285,7 @@ export default function FeedbackPage() {
             style={{
               backgroundColor: 'var(--auto-primary, #800020)',
               color: 'var(--auto-primary-text, #FFFFFF)',
-              borderColor: 'var(--app-bg, #400810)',
+              borderColor: 'color-mix(in srgb, var(--app-bg, #400810) 82%, white)',
             }}
             onMouseEnter={(e) => {
               if (!e.currentTarget.disabled) {
