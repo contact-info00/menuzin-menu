@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { Upload, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -14,6 +14,7 @@ import {
 } from '@/lib/admin-notifications'
 import { uploadAdminMedia } from '@/lib/admin-upload'
 import { formatPrice } from '@/lib/utils'
+import { restoreWindowScrollInstant } from '@/lib/restore-window-scroll'
 import { useAdminBootstrap, useAdminRestaurantId, useAdminReady } from '../admin-context'
 import { MenuBuilderSkeleton } from '../components/admin-skeleton'
 import {
@@ -232,8 +233,10 @@ export default function MenuBuilderPage() {
     return parsed
   }
 
-  // Lock body scroll when Add Item modal is open
-  useEffect(() => {
+  // Lock body scroll when Add Item modal is open.
+  // Unlocking must restore the saved offset instantly: html uses scroll-behavior:smooth,
+  // and a normal scrollTo would animate from the top back to the previously viewed item.
+  useLayoutEffect(() => {
     if (showAddItem) {
       // Save current scroll position
       const scrollY = window.scrollY
@@ -248,13 +251,15 @@ export default function MenuBuilderPage() {
         document.body.style.top = ''
         document.body.style.width = ''
         document.body.style.overflow = ''
-        window.scrollTo(0, scrollY)
+        restoreWindowScrollInstant(scrollY)
       }
     }
   }, [showAddItem])
 
-  // Lock body scroll when Edit Item modal is open
-  useEffect(() => {
+  // Lock body scroll when Edit Item modal is open.
+  // Unlocking must restore the saved offset instantly: html uses scroll-behavior:smooth,
+  // and a normal scrollTo would animate from the top back to the previously viewed item.
+  useLayoutEffect(() => {
     if (editingItem) {
       // Save current scroll position
       const scrollY = window.scrollY
@@ -269,7 +274,7 @@ export default function MenuBuilderPage() {
         document.body.style.top = ''
         document.body.style.width = ''
         document.body.style.overflow = ''
-        window.scrollTo(0, scrollY)
+        restoreWindowScrollInstant(scrollY)
       }
     }
   }, [editingItem])
