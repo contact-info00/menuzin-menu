@@ -1,5 +1,4 @@
 import type { Language } from '@/lib/i18n'
-import { languages } from '@/lib/i18n'
 
 interface BootstrapResponse {
   restaurant: { logoR2Url?: string | null } | null
@@ -23,12 +22,30 @@ interface LangPreload {
   listeners: Set<ProgressListener>
 }
 
-let sharedWarm: SharedWarm | null = null
-const langPreloads = new Map<string, LangPreload>()
-const menuChunkPromises = new Map<MenuTemplateHint | 'all', Promise<void>>()
+interface PreloadStore {
+  sharedWarm: SharedWarm | null
+  langPreloads: Map<string, LangPreload>
+  menuChunkPromises: Map<MenuTemplateHint | 'all', Promise<void>>
+}
 
 function langKey(slug: string, lang: Language) {
   return `${slug}:${lang}`
+}
+
+function menuOpenedKey(slug: string) {
+  return `menu-opened:${slug}`
+}
+
+function getStore(): PreloadStore {
+  const scope = globalThis as typeof globalThis & { __menuPreloadStore?: PreloadStore }
+  if (!scope.__menuPreloadStore) {
+    scope.__menuPreloadStore = {
+      sharedWarm: null,
+      langPreloads: new Map(),
+      menuChunkPromises: new Map(),
+    }
+  }
+  return scope.__menuPreloadStore
 }
 
 function delay(ms: number): Promise<void> {
@@ -53,25 +70,21 @@ async function fetchMenuRsc(slug: string, lang: Language) {
   const menuPath = `/${slug}/menu?lang=${lang}`
 
   try {
-    const response = await fetch(menuPath, {
+    return await fetch(menuPath, {
       credentials: 'same-origin',
       headers: {
         RSC: '1',
       },
     })
-    // Read the full body so the menu page is actually downloaded, not just started.
-    await response.text()
-    return response
   } catch {
-    const fallback = await fetch(menuPath, { credentials: 'same-origin' })
-    await fallback.text().catch(() => undefined)
-    return fallback
+    return fetch(menuPath, { credentials: 'same-origin' })
   }
 }
 
 async function warmSharedMenuAssets(slug: string): Promise<BootstrapResponse | null> {
-  if (sharedWarm?.slug === slug) {
-    return sharedWarm.promise
+  const store = getStore()
+  if (store.sharedWarm?.slug === slug) {
+    return store.sharedWarm.promise
   }
 
   const promise = (async () => {
@@ -100,19 +113,20 @@ async function warmSharedMenuAssets(slug: string): Promise<BootstrapResponse | n
     return bootstrap
   })().catch(() => null)
 
-  sharedWarm = { slug, promise }
+  store.sharedWarm = { slug, promise }
   return promise
 }
 
 function warmMenuChunks(template: MenuTemplateHint | 'all' = 'all') {
+  const store = getStore()
   if (template !== 'all') {
-    const existing = menuChunkPromises.get(template) ?? menuChunkPromises.get('all')
+    const existing = store.menuChunkPromises.get(template) ?? store.menuChunkPromises.get('all')
     if (existing) return existing
-  } else if (menuChunkPromises.has('all')) {
-    return menuChunkPromises.get('all') as Promise<void>
-  } else if (menuChunkPromises.size > 0) {
-    const pending = Promise.all([...menuChunkPromises.values()]).then(() => undefined)
-    menuChunkPromises.set('all', pending)
+  } else if (store.menuChunkPromises.has('all')) {
+    return store.menuChunkPromises.get('all') as Promise<void>
+  } else if (store.menuChunkPromises.size > 0) {
+    const pending = Promise.all([...store.menuChunkPromises.values()]).then(() => undefined)
+    store.menuChunkPromises.set('all', pending)
     return pending
   }
 
@@ -125,12 +139,28 @@ function warmMenuChunks(template: MenuTemplateHint | 'all' = 'all') {
   }
 
   const promise = Promise.all(loaders).then(() => undefined)
-  menuChunkPromises.set(template, promise)
+  store.menuChunkPromises.set(template, promise)
   return promise
 }
 
 export function isMenuPreloadReady(slug: string, lang: Language) {
-  return langPreloads.get(langKey(slug, lang))?.done === true
+  return getStore().langPreloads.get(langKey(slug, lang))?.done === true
+}
+
+export function markMenuOpened(slug: string) {
+  try {
+    sessionStorage.setItem(menuOpenedKey(slug), '1')
+  } catch {
+    // sessionStorage can be unavailable
+  }
+}
+
+export function hasOpenedMenu(slug: string) {
+  try {
+    return sessionStorage.getItem(menuOpenedKey(slug)) === '1'
+  } catch {
+    return false
+  }
 }
 
 /**
@@ -142,8 +172,9 @@ export async function preloadMenuForNavigation(
   lang: Language,
   onProgress?: (value: number) => void
 ): Promise<void> {
+  const store = getStore()
   const key = langKey(slug, lang)
-  let entry = langPreloads.get(key)
+  let entry = store.langPreloads.get(key)
 
   if (!entry) {
     const current: LangPreload = {
@@ -169,7 +200,7 @@ export async function preloadMenuForNavigation(
       notify(current, 1)
     })()
 
-    langPreloads.set(key, current)
+    store.langPreloads.set(key, current)
     entry = current
   }
 
@@ -193,7 +224,4 @@ export function prefetchMenusForWelcome(
 ) {
   void warmMenuChunks(template)
   void warmSharedMenuAssets(slug)
-  for (const language of languages) {
-    void preloadMenuForNavigation(slug, language.code)
-  }
 }

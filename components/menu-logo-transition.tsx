@@ -11,7 +11,12 @@ import {
 } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import type { Language } from '@/lib/i18n'
-import { isMenuPreloadReady, preloadMenuForNavigation } from '@/lib/preload-menu-client'
+import {
+  hasOpenedMenu,
+  isMenuPreloadReady,
+  markMenuOpened,
+  preloadMenuForNavigation,
+} from '@/lib/preload-menu-client'
 
 const WELCOME_FADE_MS = 300
 const LOGO_ENTRANCE_MS = 200
@@ -210,6 +215,11 @@ export function MenuLogoTransitionProvider({ children }: { children: React.React
       if (phaseRef.current !== 'idle') return
 
       const menuPath = `/${input.slug}/menu?lang=${input.lang}`
+      if (hasOpenedMenu(input.slug)) {
+        router.push(menuPath)
+        return
+      }
+
       const alreadyReady = isMenuPreloadReady(input.slug, input.lang)
       targetPathRef.current = menuPath
       reducedMotionRef.current = prefersReducedMotion()
@@ -270,6 +280,12 @@ export function MenuLogoTransitionProvider({ children }: { children: React.React
     },
     [beginMenuLoad, router, runFillLoop, schedule, setFill, setPhaseSafe]
   )
+
+  useEffect(() => {
+    if (!pathname?.includes('/menu')) return
+    const slug = pathname.split('/').filter(Boolean)[0]
+    if (slug) markMenuOpened(slug)
+  }, [pathname])
 
   useEffect(() => {
     if (phase !== 'navigating' || !pathname) return
