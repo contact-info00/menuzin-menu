@@ -13,6 +13,7 @@ export interface LuxuryEditorialWelcomeProps {
   imageResolver?: ImageResolver
   language?: Language
   onSelectLanguage: (language: Language) => void
+  onPrefetchLanguage?: (language: Language) => void
 }
 
 export interface RestaurantLogoLoaderProps {

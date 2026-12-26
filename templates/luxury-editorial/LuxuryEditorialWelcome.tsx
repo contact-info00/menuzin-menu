@@ -32,6 +32,7 @@ export function LuxuryEditorialWelcome({
   imageResolver = defaultImageResolver,
   language = 'en',
   onSelectLanguage,
+  onPrefetchLanguage,
 }: LuxuryEditorialWelcomeProps) {
   const [selecting, setSelecting] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
@@ -133,6 +134,7 @@ export function LuxuryEditorialWelcome({
         <div className="le-welcome-spacer" />
         <WelcomeLanguageSelector
           disabled={selecting}
+          onPrefetchLanguage={onPrefetchLanguage}
           onSelectLanguage={(next) => {
             setSelecting(true)
             onSelectLanguage(next)

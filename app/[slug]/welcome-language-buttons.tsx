@@ -2,7 +2,9 @@
 
 import { Language, languages } from '@/lib/i18n'
 import { useMenuLogoTransition } from '@/components/menu-logo-transition'
+import { preloadMenuForNavigation } from '@/lib/preload-menu-client'
 import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 
 interface WelcomeLanguageButtonsProps {
   slug: string
@@ -16,6 +18,7 @@ export function WelcomeLanguageButtons({
   logoUrl,
   appBg,
 }: WelcomeLanguageButtonsProps) {
+  const router = useRouter()
   const { active, startTransition } = useMenuLogoTransition()
 
   useEffect(() => {
@@ -23,6 +26,11 @@ export function WelcomeLanguageButtons({
     const image = new Image()
     image.src = logoUrl
   }, [logoUrl])
+
+  const warmLanguage = (lang: Language) => {
+    router.prefetch(`/${slug}/menu?lang=${lang}`)
+    void preloadMenuForNavigation(slug, lang)
+  }
 
   const handleLanguageSelect = (lang: Language) => {
     if (active) return
@@ -40,6 +48,7 @@ export function WelcomeLanguageButtons({
           key={lang.code}
           type="button"
           disabled={active}
+          onPointerDown={() => warmLanguage(lang.code)}
           onClick={() => handleLanguageSelect(lang.code)}
           className="w-full p-3 bg-white/10 backdrop-blur-sm rounded-xl shadow-lg hover:shadow-xl hover:bg-white/15 transition-all text-center group border border-white/20 welcome-box-glow disabled:cursor-wait"
         >

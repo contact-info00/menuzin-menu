@@ -11,11 +11,13 @@ import {
 interface WelcomeLanguageSelectorProps {
   disabled?: boolean
   onSelectLanguage: (language: Language) => void
+  onPrefetchLanguage?: (language: Language) => void
 }
 
 export function WelcomeLanguageSelector({
   disabled = false,
   onSelectLanguage,
+  onPrefetchLanguage,
 }: WelcomeLanguageSelectorProps) {
   return (
     <div className="le-welcome-languages">
@@ -32,6 +34,7 @@ export function WelcomeLanguageSelector({
               data-script={script}
               lang={attrs.lang}
               disabled={disabled}
+              onPointerDown={() => onPrefetchLanguage?.(entry.code)}
               onClick={() => onSelectLanguage(entry.code)}
             >
               {entry.nativeName}

@@ -9,6 +9,7 @@ import { WelcomeLogo } from './welcome-logo'
 import { WelcomeText } from './welcome-text'
 import { WelcomeContact } from './welcome-contact'
 import { WelcomeLanguageButtons } from './welcome-language-buttons'
+import { WelcomeMenuPrefetch } from './welcome-menu-prefetch'
 import { SocialMediaIcons } from '@/components/social-media-icons'
 import { RestaurantData } from '@/lib/get-restaurant-data'
 import { getCachedThemeForSlug, DEFAULT_THEME } from '@/lib/theme-server'
@@ -130,6 +131,7 @@ export default async function WelcomePage({ params }: PageProps) {
         <>
           <LuxuryPublicThemeReset />
           <TrackPageView slug={slug} page="welcome" />
+          <WelcomeMenuPrefetch slug={slug} template="luxury-editorial" />
           <LuxuryWelcomeClient
             slug={slug}
             restaurant={luxuryRestaurant}
@@ -148,6 +150,7 @@ export default async function WelcomePage({ params }: PageProps) {
 
     return (
       <WelcomeClient restaurant={restaurantData}>
+        <WelcomeMenuPrefetch slug={slug} template="classic" />
         <TrackPageView slug={slug} page="welcome" />
         <WelcomeLogo restaurant={restaurantData} isLoaded={true} />
         <WelcomeText restaurant={restaurantData} isLoaded={true} />

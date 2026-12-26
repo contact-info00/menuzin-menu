@@ -10,6 +10,8 @@ import type {
   WelcomeRestaurantFields,
 } from '@/templates/luxury-editorial/types/menu-types'
 import { useMenuLogoTransition } from '@/components/menu-logo-transition'
+import { preloadMenuForNavigation } from '@/lib/preload-menu-client'
+import { useRouter } from 'next/navigation'
 
 const LUXURY_PUBLIC_BG = '#0E0E0D'
 
@@ -24,6 +26,7 @@ export function LuxuryWelcomeClient({
   restaurant,
   headerLogoSize,
 }: LuxuryWelcomeClientProps) {
+  const router = useRouter()
   const { active, startTransition } = useMenuLogoTransition()
 
   const uiSettings = useMemo(
@@ -41,6 +44,14 @@ export function LuxuryWelcomeClient({
     const image = new Image()
     image.src = welcomeAppearance.logoUrl
   }, [welcomeAppearance.logoUrl])
+
+  const handlePrefetchLanguage = useCallback(
+    (language: Language) => {
+      router.prefetch(`/${slug}/menu?lang=${language}`)
+      void preloadMenuForNavigation(slug, language)
+    },
+    [router, slug]
+  )
 
   const handleSelectLanguage = useCallback(
     (language: Language) => {
@@ -66,6 +77,7 @@ export function LuxuryWelcomeClient({
         theme={null}
         uiSettings={uiSettings}
         onSelectLanguage={handleSelectLanguage}
+        onPrefetchLanguage={handlePrefetchLanguage}
       />
     </div>
   )

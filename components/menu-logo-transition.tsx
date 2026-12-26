@@ -11,7 +11,7 @@ import {
 } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import type { Language } from '@/lib/i18n'
-import { preloadMenuForNavigation } from '@/lib/preload-menu-client'
+import { isMenuPreloadReady, preloadMenuForNavigation } from '@/lib/preload-menu-client'
 
 const WELCOME_FADE_MS = 300
 const LOGO_ENTRANCE_MS = 200
@@ -127,18 +127,26 @@ export function MenuLogoTransitionProvider({ children }: { children: React.React
     }, reducedMotionRef.current ? 80 : OVERLAY_FADE_MS)
   }, [resetTransition, schedule, setPhaseSafe])
 
-  const goToMenu = useCallback(() => {
+  const beginMenuLoad = useCallback(() => {
     if (navigatingRef.current || !targetPathRef.current) return
     navigatingRef.current = true
-    setPhaseSafe('navigating')
     const menuPath = targetPathRef.current
     router.push(menuPath)
     schedule(() => {
-      if (phaseRef.current === 'navigating' && !window.location.pathname.includes('/menu')) {
+      if (!window.location.pathname.includes('/menu')) {
         window.location.assign(menuPath)
       }
     }, 6000)
-  }, [router, schedule, setPhaseSafe])
+  }, [router, schedule])
+
+  const goToMenu = useCallback(() => {
+    if (!targetPathRef.current) return
+    setPhaseSafe('navigating')
+    beginMenuLoad()
+    if (window.location.pathname.includes('/menu')) {
+      beginExit()
+    }
+  }, [beginExit, beginMenuLoad, setPhaseSafe])
 
   const finishFillAndHold = useCallback(() => {
     setFill(1)
@@ -202,10 +210,11 @@ export function MenuLogoTransitionProvider({ children }: { children: React.React
       if (phaseRef.current !== 'idle') return
 
       const menuPath = `/${input.slug}/menu?lang=${input.lang}`
+      const alreadyReady = isMenuPreloadReady(input.slug, input.lang)
       targetPathRef.current = menuPath
       reducedMotionRef.current = prefersReducedMotion()
-      menuReadyRef.current = false
-      loadProgressRef.current = 0
+      menuReadyRef.current = alreadyReady
+      loadProgressRef.current = alreadyReady ? 1 : 0
       navigatingRef.current = false
       setLogoUrl(input.logoUrl)
       setAppBg(input.appBg || 'var(--app-bg, #000000)')
@@ -231,6 +240,9 @@ export function MenuLogoTransitionProvider({ children }: { children: React.React
         .finally(() => {
           menuReadyRef.current = true
           loadProgressRef.current = 1
+          if (phaseRef.current === 'filling') {
+            beginMenuLoad()
+          }
         })
 
       schedule(() => {
@@ -241,6 +253,9 @@ export function MenuLogoTransitionProvider({ children }: { children: React.React
         setOverlayVisible(true)
         setPhaseSafe('filling')
         document.documentElement.setAttribute('data-menu-transition', 'filling')
+        if (menuReadyRef.current) {
+          beginMenuLoad()
+        }
         schedule(() => {
           fillStartedAtRef.current = performance.now()
           runFillLoop()
@@ -253,7 +268,7 @@ export function MenuLogoTransitionProvider({ children }: { children: React.React
         schedule(revealOverlay, WELCOME_FADE_MS)
       }
     },
-    [router, runFillLoop, schedule, setFill, setPhaseSafe]
+    [beginMenuLoad, router, runFillLoop, schedule, setFill, setPhaseSafe]
   )
 
   useEffect(() => {
