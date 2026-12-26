@@ -3,19 +3,30 @@
 import { useEffect } from 'react'
 import { fetchPublicRestaurant } from '@/lib/restaurant-client'
 
+function applyBlackFallback() {
+  document.documentElement.style.setProperty('--app-bg', '#000000')
+  document.body.style.backgroundColor = '#000000'
+  document.documentElement.style.backgroundColor = '#000000'
+}
+
 export function BrandColorsProvider() {
   useEffect(() => {
-    // Extract slug from current pathname
     const pathname = window.location.pathname
     const slugMatch = pathname.match(/^\/([^\/]+)/)
-    const slug = slugMatch ? slugMatch[1] : 'legends-restaurant' // Default fallback
+    const slug = slugMatch ? slugMatch[1] : null
 
-    // Skip fetching brand colors for super-admin routes (they use black theme)
-    if (slug === 'super-admin' || pathname.startsWith('/super-admin')) {
+    if (
+      document.documentElement.getAttribute('data-public-template') === 'luxury-editorial' ||
+      document.querySelector('[data-public-template="luxury-editorial"]')
+    ) {
       return
     }
 
-    // Fetch brand colors and apply them with retry
+    if (!slug || slug === 'super-admin' || slug === 'admin' || pathname.startsWith('/super-admin')) {
+      applyBlackFallback()
+      return
+    }
+
     const fetchBrandColors = async (retryCount = 0) => {
       const data = await fetchPublicRestaurant(slug)
 
@@ -38,7 +49,3 @@ export function BrandColorsProvider() {
 
   return null
 }
-
-
-
-

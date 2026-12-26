@@ -10,6 +10,7 @@ import {
   pickDefaultSection,
 } from '@/lib/menu-types'
 import { mapPublicMenuItem, PUBLIC_MENU_ITEM_SELECT } from '@/lib/menu-public-item'
+import { parseMenuTemplateId, type MenuTemplateId } from '@/lib/menu-template'
 
 const DEFAULT_UI_SETTINGS: MenuUiSettings = {
   sectionTitleSize: 22,
@@ -136,7 +137,10 @@ async function fetchPlatformFooterLogo(): Promise<string | null> {
  * The payload carries all three languages, so it is deliberately language-independent — the
  * client picks the right field at render time. Keep it that way: caching below assumes it.
  */
-export type MenuPageData = Omit<MenuPageInitialData, 'theme'>
+export type MenuPageData = Omit<MenuPageInitialData, 'theme'> & {
+  menuTemplateId: MenuTemplateId
+  welcomeTextEn: string | null
+}
 
 async function loadMenuPageData(slug: string): Promise<MenuPageData | null> {
   const restaurant = await prisma.restaurant.findUnique({
@@ -149,6 +153,8 @@ async function loadMenuPageData(slug: string): Promise<MenuPageData | null> {
       logoR2Url: true,
       logoMediaId: true,
       serviceChargePercent: true,
+      menuTemplateId: true,
+      welcomeTextEn: true,
     },
   })
 
@@ -188,13 +194,15 @@ async function loadMenuPageData(slug: string): Promise<MenuPageData | null> {
     initialCategoryItems,
     initialAllItems,
     initialLoadedSectionIds,
+    menuTemplateId: parseMenuTemplateId(restaurant.menuTemplateId),
+    welcomeTextEn: restaurant.welcomeTextEn,
   }
 }
 
 export async function getMenuPageData(slug: string): Promise<MenuPageData | null> {
   const getCachedMenuPage = unstable_cache(
     () => loadMenuPageData(slug),
-    [`menu-page-v3-${slug}`],
+    [`menu-page-v4-${slug}`],
     {
       tags: [
         'menu',

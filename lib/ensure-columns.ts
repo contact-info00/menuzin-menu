@@ -36,6 +36,9 @@ async function runSchemaInitialization(prisma: PrismaClient): Promise<void> {
     await prisma.$executeRawUnsafe(
       'ALTER TABLE "Restaurant" ADD COLUMN IF NOT EXISTS "service_charge_percent" DOUBLE PRECISION DEFAULT 0;'
     )
+    await prisma.$executeRawUnsafe(
+      'ALTER TABLE "Restaurant" ADD COLUMN IF NOT EXISTS "menuTemplateId" TEXT NOT NULL DEFAULT \'classic\';'
+    )
   } catch (error) {
     console.warn('[DB INIT] Failed to ensure Restaurant social media columns:', error)
   }

@@ -22,6 +22,16 @@ export function ThemeProvider() {
       return
     }
 
+    if (
+      document.documentElement.getAttribute('data-public-template') === 'luxury-editorial' ||
+      document.querySelector('[data-public-template="luxury-editorial"]')
+    ) {
+      document.documentElement.style.setProperty('--app-bg', '#0E0E0D')
+      document.documentElement.style.backgroundColor = '#0E0E0D'
+      document.body.style.backgroundColor = '#0E0E0D'
+      return
+    }
+
     const slug = getPublicSlugFromPathname(pathname || window.location.pathname)
     if (!slug) return
 

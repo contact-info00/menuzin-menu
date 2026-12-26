@@ -16,6 +16,7 @@ function AdminRoutePrefetcher() {
     const routes = [
       `/${slug}/admin-portal/menu-builder`,
       `/${slug}/admin-portal/settings`,
+      `/${slug}/admin-portal/templates`,
       `/${slug}/admin-portal/theme`,
       `/${slug}/admin-portal/typography`,
       `/${slug}/admin-portal/feedback`,

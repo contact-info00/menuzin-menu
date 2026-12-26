@@ -1,0 +1,31 @@
+[data-menu-template='luxury-editorial'] {
+  --le-bg: #0e0e0d;
+  --le-bg-secondary: #171714;
+  --le-accent: #c9b18a;
+  --le-restaurant-heading: #c9b18a;
+  --le-category-heading: #c9b18a;
+  --le-item-name: #eee8dd;
+  --le-item-description: #aaa194;
+  --le-item-price: #c9b18a;
+  --le-divider: #393329;
+  --le-nav-inactive: #8b877e;
+  --le-nav-active: #c9b18a;
+  --le-search-bg: #171714;
+  --le-header-footer-bg: #0e0e0d;
+  --le-section-size: 22px;
+  --le-category-size: 16px;
+  --le-item-name-size: 18px;
+  --le-item-desc-size: 14px;
+  --le-item-price-size: 16px;
+  --le-header-logo-size: 32px;
+  --le-bottom-nav-section-size: 13px;
+  --le-bottom-nav-category-size: 13px;
+  --le-font-display: var(--font-cinzel), 'Times New Roman', serif;
+  --le-font-heading: var(--font-cormorant), 'Times New Roman', serif;
+  --le-font-body: var(--font-lora), 'Times New Roman', serif;
+  --le-font-nav: var(--font-jost), 'Segoe UI', sans-serif;
+  --le-font-arabic: var(--font-naskh), 'Noto Naskh Arabic', serif;
+  --le-content-width: 42rem;
+  --le-bottom-nav-height: 68px;
+  --le-focus: #c9b18a;
+}

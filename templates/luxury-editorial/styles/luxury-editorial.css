@@ -1,0 +1,830 @@
+@import './tokens.css';
+
+[data-menu-template='luxury-editorial'] {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  background-color: var(--le-bg);
+  color: var(--le-item-name);
+  font-family: var(--le-font-body);
+  position: relative;
+  isolation: isolate;
+}
+
+[data-menu-template='luxury-editorial'] *,
+[data-menu-template='luxury-editorial'] *::before,
+[data-menu-template='luxury-editorial'] *::after {
+  box-sizing: border-box;
+}
+
+[data-menu-template='luxury-editorial'] .le-bg-image {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-menu-template='luxury-editorial'] .le-shell {
+  position: relative;
+  z-index: 1;
+  width: min(100%, var(--le-content-width));
+  margin: 0 auto;
+  padding: 28px 22px calc(var(--le-bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 28px);
+}
+
+[data-menu-template='luxury-editorial'] .le-globe-btn {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top, 0px));
+  right: max(8px, env(safe-area-inset-right, 0px));
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--le-accent);
+  cursor: pointer;
+}
+
+[data-menu-template='luxury-editorial'] .le-globe-icon {
+  width: 21px;
+  height: 21px;
+}
+
+[data-menu-template='luxury-editorial'] .le-header {
+  text-align: center;
+  padding: 28px 44px 8px;
+}
+
+[data-menu-template='luxury-editorial'] .le-logo {
+  display: block;
+  max-width: min(72vw, 220px);
+  max-height: calc(var(--le-header-logo-size) * 2.4);
+  width: auto;
+  height: auto;
+  margin: 0 auto 14px;
+  object-fit: contain;
+}
+
+[data-menu-template='luxury-editorial'] .le-restaurant-name {
+  margin: 0;
+  color: var(--le-restaurant-heading);
+  font-family: var(--le-font-display);
+  font-size: clamp(26px, 6vw, 32px);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+[data-menu-template='luxury-editorial'][dir='rtl'] .le-restaurant-name,
+[data-menu-template='luxury-editorial'] .le-restaurant-name[data-script='arabic'] {
+  font-family: var(--le-font-arabic);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-menu-template='luxury-editorial'] .le-tagline {
+  margin: 10px 0 0;
+  color: var(--le-item-description);
+  font-family: var(--le-font-body);
+  font-size: 14px;
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+
+[data-menu-template='luxury-editorial'] .le-tagline[data-script='arabic'] {
+  font-family: var(--le-font-arabic);
+  font-style: normal;
+  letter-spacing: 0;
+}
+
+[data-menu-template='luxury-editorial'] .le-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 22px auto 8px;
+  width: min(220px, 70%);
+}
+
+[data-menu-template='luxury-editorial'] .le-ornament-line {
+  flex: 1;
+  height: 1px;
+  background: var(--le-accent);
+  opacity: 0.7;
+}
+
+[data-menu-template='luxury-editorial'] .le-ornament-diamond {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--le-accent);
+  transform: rotate(45deg);
+  flex: 0 0 auto;
+}
+
+[data-menu-template='luxury-editorial'] .le-upper-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  margin: 18px 0 16px;
+}
+
+[data-menu-template='luxury-editorial'] .le-upper-nav-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 10px 4px;
+  min-height: 44px;
+  color: var(--le-nav-inactive);
+  font-family: var(--le-font-nav);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+[data-menu-template='luxury-editorial'] .le-upper-nav-btn[data-script='arabic'] {
+  font-family: var(--le-font-arabic);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 14px;
+}
+
+[data-menu-template='luxury-editorial'] .le-upper-nav-btn[aria-pressed='true'],
+[data-menu-template='luxury-editorial'] .le-upper-nav-btn:hover {
+  color: var(--le-nav-active);
+}
+
+[data-menu-template='luxury-editorial'] .le-upper-nav-sep {
+  color: var(--le-divider);
+  font-size: 12px;
+  line-height: 1;
+}
+
+[data-menu-template='luxury-editorial'] .le-search-wrap {
+  position: relative;
+  margin: 0 0 28px;
+}
+
+[data-menu-template='luxury-editorial'] .le-search-icon {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: var(--le-nav-inactive);
+  pointer-events: none;
+}
+
+[data-menu-template='luxury-editorial'] .le-search {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 44px 12px 42px;
+  border: 1px solid var(--le-divider);
+  border-radius: 4px;
+  background: var(--le-search-bg);
+  color: var(--le-item-name);
+  font-family: var(--le-font-body);
+  font-size: 16px;
+  outline: none;
+}
+
+[data-menu-template='luxury-editorial'] .le-search[data-script='arabic'] {
+  font-family: var(--le-font-arabic);
+}
+
+[data-menu-template='luxury-editorial'] .le-search::placeholder {
+  color: var(--le-nav-inactive);
+}
+
+[data-menu-template='luxury-editorial'] .le-search:focus {
+  border-color: var(--le-accent);
+}
+
+[data-menu-template='luxury-editorial'] .le-search-clear {
+  position: absolute;
+  inset-inline-end: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--le-nav-inactive);
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+[data-menu-template='luxury-editorial'] .le-category {
+  margin: 0 0 28px;
+  scroll-margin-top: 24px;
+}
+
+[data-menu-template='luxury-editorial'] .le-category-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 22px;
+}
+
+[data-menu-template='luxury-editorial'] .le-category-line {
+  flex: 1;
+  height: 1px;
+  background: var(--le-divider);
+}
+
+[data-menu-template='luxury-editorial'] .le-category-name {
+  margin: 0;
+  color: var(--le-category-heading);
+  font-family: var(--le-font-heading);
+  font-size: clamp(16px, var(--le-category-size), 20px);
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+}
+
+[data-menu-template='luxury-editorial'] .le-category-name[data-script='arabic'] {
+  font-family: var(--le-font-arabic);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+}
+
+[data-menu-template='luxury-editorial'] .le-item {
+  display: block;
+  width: 100%;
+  padding: 16px 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--le-divider);
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: default;
+}
+
+[data-menu-template='luxury-editorial'] .le-item[data-has-image='true'] {
+  cursor: pointer;
+}
+
+[data-menu-template='luxury-editorial'] .le-item-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+[data-menu-template='luxury-editorial'] .le-item-name {
+  margin: 0;
+  color: var(--le-item-name);
+  font-family: var(--le-font-heading);
+  font-size: var(--le-item-name-size);
+  font-weight: 500;
+  line-height: 1.35;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-menu-template='luxury-editorial'] .le-item-name[data-script='arabic'] {
+  font-family: var(--le-font-arabic);
+  font-weight: 400;
+}
+
+[data-menu-template='luxury-editorial'] .le-item-price {
+  flex: 0 0 auto;
+  color: var(--le-item-price);
+  font-family: var(--le-font-heading);
+  font-size: var(--le-item-price-size);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+[data-menu-template='luxury-editorial'] .le-item-description {
+  margin: 8px 0 0;
+  color: var(--le-item-description);
+  font-family: var(--le-font-body);
+  font-size: var(--le-item-desc-size);
+  font-style: italic;
+  line-height: 1.55;
+}
+
+[data-menu-template='luxury-editorial'] .le-item-description[data-script='arabic'] {
+  font-family: var(--le-font-arabic);
+  font-style: normal;
+}
+
+[data-menu-template='luxury-editorial'] .le-empty {
+  margin: 36px 0;
+  color: var(--le-item-description);
+  text-align: center;
+  font-family: var(--le-font-body);
+  font-size: 15px;
+}
+
+[data-menu-template='luxury-editorial'] .le-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: stretch;
+  min-height: var(--le-bottom-nav-height);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--le-header-footer-bg);
+  border-top: 1px solid var(--le-divider);
+}
+
+[data-menu-template='luxury-editorial'] .le-bottom-nav-btn {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--le-nav-inactive);
+  font-family: var(--le-font-nav);
+  font-size: var(--le-bottom-nav-section-size);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 16px 8px 14px;
+  overflow: hidden;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+[data-menu-template='luxury-editorial'] .le-bottom-nav-btn[data-script='arabic'] {
+  font-family: var(--le-font-arabic);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-menu-template='luxury-editorial'] .le-bottom-nav-btn[aria-current='true'] {
+  color: var(--le-nav-active);
+}
+
+[data-menu-template='luxury-editorial'] .le-bottom-nav-indicator {
+  position: absolute;
+  top: 0;
+  height: 2px;
+  background: var(--le-accent);
+  transition: transform 220ms ease, width 220ms ease, inset-inline-start 220ms ease;
+}
+
+[data-menu-template='luxury-editorial'] .le-sheet-backdrop,
+[data-menu-template='luxury-editorial'] .le-modal-backdrop,
+[data-menu-template='luxury-editorial'] .le-lang-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+[data-menu-template='luxury-editorial'] .le-lang-backdrop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) 20px
+    max(16px, env(safe-area-inset-bottom, 0px));
+  background: rgba(8, 8, 7, 0.62);
+}
+
+[data-menu-template='luxury-editorial'] .le-lang-dialog {
+  width: min(100%, 320px);
+  background: var(--le-bg-secondary);
+  border: 1px solid var(--le-divider);
+  padding: 12px 16px 8px;
+}
+
+[data-menu-template='luxury-editorial'] .le-lang-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--le-divider);
+  background: transparent;
+  color: var(--le-item-name);
+  font-family: var(--le-font-heading);
+  font-size: 18px;
+  text-align: start;
+  cursor: pointer;
+}
+
+[data-menu-template='luxury-editorial'] .le-lang-option[aria-current='true'] {
+  color: var(--le-accent);
+}
+
+[data-menu-template='luxury-editorial'] .le-lang-option[lang='ckb'],
+[data-menu-template='luxury-editorial'] .le-lang-option[lang='ar'] {
+  font-family: var(--le-font-arabic);
+}
+
+[data-menu-template='luxury-editorial'] .le-lang-indicator {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--le-accent);
+  transform: rotate(45deg);
+  background: var(--le-accent);
+}
+
+[data-menu-template='luxury-editorial'] .le-sheet-backdrop {
+  background: rgba(8, 8, 7, 0.62);
+}
+
+[data-menu-template='luxury-editorial'] .le-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: min(72dvh, 560px);
+  overflow: auto;
+  background: var(--le-bg-secondary);
+  border-top: 1px solid var(--le-divider);
+  padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+[data-menu-template='luxury-editorial'] .le-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+[data-menu-template='luxury-editorial'] .le-sheet-title {
+  margin: 0;
+  color: var(--le-accent);
+  font-family: var(--le-font-heading);
+  font-size: 18px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+[data-menu-template='luxury-editorial'] .le-sheet-title[data-script='arabic'] {
+  font-family: var(--le-font-arabic);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-menu-template='luxury-editorial'] .le-icon-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--le-accent);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+[data-menu-template='luxury-editorial'] .le-sheet-item {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 14px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--le-divider);
+  background: transparent;
+  color: var(--le-item-name);
+  font-family: var(--le-font-heading);
+  font-size: 18px;
+  text-align: start;
+  cursor: pointer;
+}
+
+[data-menu-template='luxury-editorial'] .le-sheet-item[data-script='arabic'] {
+  font-family: var(--le-font-arabic);
+}
+
+[data-menu-template='luxury-editorial'] .le-sheet-item[aria-current='true'] {
+  color: var(--le-accent);
+}
+
+[data-menu-template='luxury-editorial'] .le-modal-backdrop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) 16px
+    max(16px, env(safe-area-inset-bottom, 0px));
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+[data-menu-template='luxury-editorial'] .le-modal-backdrop[data-state='open'] {
+  opacity: 1;
+}
+
+[data-menu-template='luxury-editorial'] .le-modal-backdrop[data-state='closing'] {
+  opacity: 0;
+  transition-duration: 220ms;
+}
+
+[data-menu-template='luxury-editorial'] .le-modal-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 91vw;
+  max-height: 80dvh;
+  object-fit: contain;
+  border-radius: 10px;
+  transform: scale(0.96);
+  opacity: 0;
+  transition: transform 280ms ease, opacity 280ms ease;
+}
+
+[data-menu-template='luxury-editorial'] .le-modal-backdrop[data-state='open'] .le-modal-image {
+  transform: scale(1);
+  opacity: 1;
+}
+
+[data-menu-template='luxury-editorial'] .le-modal-backdrop[data-state='closing'] .le-modal-image {
+  transform: scale(0.96);
+  opacity: 0;
+  transition-duration: 220ms;
+}
+
+[data-menu-template='luxury-editorial'] .le-modal-close {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  inset-inline-end: max(12px, env(safe-area-inset-right, 0px));
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: #f4efe6;
+  font-size: 28px;
+  cursor: pointer;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.65);
+}
+
+[data-menu-template='luxury-editorial'] :focus-visible {
+  outline: 2px solid var(--le-focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  [data-menu-template='luxury-editorial'] .le-shell {
+    padding-top: 48px;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  [data-menu-template='luxury-editorial'] .le-modal-image {
+    max-width: min(640px, 86vw);
+    max-height: 82dvh;
+  }
+}
+
+[data-menu-template='luxury-editorial'].le-welcome {
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-media {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-shell {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 28rem);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: max(36px, env(safe-area-inset-top, 0px)) 24px
+    max(28px, env(safe-area-inset-bottom, 0px));
+  text-align: center;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-branding {
+  width: 100%;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-logo {
+  display: block;
+  max-width: min(68vw, 200px);
+  max-height: calc(var(--le-header-logo-size) * 2.6);
+  width: auto;
+  height: auto;
+  margin: 0 auto 18px;
+  object-fit: contain;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-name {
+  margin: 0;
+  color: var(--le-restaurant-heading);
+  font-family: var(--le-font-display);
+  font-size: clamp(26px, 6vw, 32px);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-name[data-script='arabic'] {
+  font-family: var(--le-font-arabic);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-tagline {
+  margin: 12px 0 0;
+  color: var(--le-item-description);
+  font-family: var(--le-font-body);
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-languages {
+  width: min(100%, 280px);
+  margin: 0 0 18px;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-language-heading {
+  margin: 0 0 12px;
+  color: var(--le-nav-inactive);
+  font-family: var(--le-font-nav);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-language-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-language-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--le-accent);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--le-item-name);
+  font-family: var(--le-font-heading);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-language-btn:hover,
+[data-menu-template='luxury-editorial'] .le-welcome-language-btn:active {
+  background: rgba(201, 177, 138, 0.08);
+  color: var(--le-accent);
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-language-btn[data-script='arabic'] {
+  font-family: var(--le-font-arabic);
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-language-btn:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-spacer {
+  flex: 1 1 auto;
+  min-height: 28px;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-footer {
+  width: 100%;
+  padding-bottom: 8px;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-separator {
+  width: min(180px, 56%);
+  height: 1px;
+  margin: 0 auto 18px;
+  background: var(--le-divider);
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-icon-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--le-accent);
+  text-decoration: none;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-icon-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+[data-menu-template='luxury-editorial'] .le-welcome-icon-btn:hover,
+[data-menu-template='luxury-editorial'] .le-welcome-icon-btn:active {
+  opacity: 0.72;
+}
+
+[data-menu-template='luxury-editorial'] .le-logo-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-menu-template='luxury-editorial'] .le-logo-loader-stage {
+  --le-logo-fill: 0;
+  position: relative;
+  width: min(56vw, 180px);
+}
+
+[data-menu-template='luxury-editorial'] .le-logo-loader-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+[data-menu-template='luxury-editorial'] .le-logo-loader-image--ghost {
+  opacity: 0.18;
+}
+
+[data-menu-template='luxury-editorial'] .le-logo-loader-image--fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(0 calc((1 - var(--le-logo-fill)) * 100%) 0 0);
+}
+
+@media (min-width: 768px) {
+  [data-menu-template='luxury-editorial'] .le-welcome-shell {
+    padding-top: max(56px, env(safe-area-inset-top, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-menu-template='luxury-editorial'] .le-modal-backdrop,
+  [data-menu-template='luxury-editorial'] .le-modal-image,
+  [data-menu-template='luxury-editorial'] .le-bottom-nav-indicator {
+    transition: none;
+  }
+
+  [data-menu-template='luxury-editorial'] .le-modal-image {
+    transform: none;
+  }
+
+  [data-menu-template='luxury-editorial'] .le-logo-loader-image--fill {
+    clip-path: none;
+  }
+}

@@ -5,6 +5,8 @@ import { parseMenuLanguage, type MenuPageInitialData } from '@/lib/menu-types'
 import { getCachedThemeForSlug, toMenuTheme } from '@/lib/theme-server'
 import { kurdishMenuFont } from '@/lib/kurdish-menu-font'
 import { MenuPageClient } from './menu-client'
+import { LuxuryMenuClient } from './luxury-menu-client'
+import { LuxuryPublicThemeReset } from '../luxury-public-theme'
 import { TrackPageView } from '@/components/track-page-view'
 
 export const revalidate = 30
@@ -35,7 +37,25 @@ export default async function MenuPage({ params, searchParams }: MenuPageProps) 
     notFound()
   }
 
-  const initialData: MenuPageInitialData = { ...menuData, theme: toMenuTheme(themePayload) }
+  const { menuTemplateId, welcomeTextEn, ...menuPayload } = menuData
+
+  if (menuTemplateId === 'luxury-editorial') {
+    const luxuryData: MenuPageInitialData = { ...menuPayload, theme: null }
+    return (
+      <div data-public-template="luxury-editorial">
+        <LuxuryPublicThemeReset />
+        <TrackPageView slug={slug} page="menu" />
+        <LuxuryMenuClient
+          slug={slug}
+          initialLang={initialLang}
+          initialData={luxuryData}
+          tagline={welcomeTextEn}
+        />
+      </div>
+    )
+  }
+
+  const initialData: MenuPageInitialData = { ...menuPayload, theme: toMenuTheme(themePayload) }
 
   const themeCss = buildMenuThemeStyleTag(initialData.theme, initialData.uiSettings)
   const backgroundUrl = initialData.theme?.menuBackgroundR2Url

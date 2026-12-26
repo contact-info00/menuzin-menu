@@ -65,6 +65,7 @@ export default function AdminLoginPage() {
         router.prefetch(`/${slug}/admin-portal`)
         router.prefetch(`/${slug}/admin-portal/menu-builder`)
         router.prefetch(`/${slug}/admin-portal/settings`)
+        router.prefetch(`/${slug}/admin-portal/templates`)
         router.prefetch(`/${slug}/admin-portal/theme`)
         router.prefetch(`/${slug}/admin-portal/typography`)
         
