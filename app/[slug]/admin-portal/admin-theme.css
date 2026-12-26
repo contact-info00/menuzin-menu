@@ -78,6 +78,7 @@
 .admin-root input[type="url"],
 .admin-root input[type="email"],
 .admin-root input[type="password"],
+.admin-root input[type="tel"],
 .admin-root textarea {
   width: 100%;
   padding: 0.625rem 0.75rem;
@@ -95,6 +96,7 @@
 .admin-root input[type="url"]:focus,
 .admin-root input[type="email"]:focus,
 .admin-root input[type="password"]:focus,
+.admin-root input[type="tel"]:focus,
 .admin-root textarea:focus {
   outline: none;
   border-color: var(--admin-primary) !important;

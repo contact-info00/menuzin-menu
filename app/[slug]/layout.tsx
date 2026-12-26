@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { getCachedThemeForSlug } from '@/lib/theme-server'
+import { MenuLogoTransitionProvider } from '@/components/menu-logo-transition'
 
 // Slug existence check is safe to cache briefly; deleted restaurants may 404 for up to 60s.
 export const revalidate = 60
@@ -30,7 +31,7 @@ export default async function SlugLayout({ children, params }: LayoutProps) {
         dangerouslySetInnerHTML={{ __html: themeScript }}
         suppressHydrationWarning
       />
-      {children}
+      <MenuLogoTransitionProvider>{children}</MenuLogoTransitionProvider>
     </>
   )
 }
